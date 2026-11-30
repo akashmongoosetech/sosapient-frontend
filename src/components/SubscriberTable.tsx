@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Mail, Calendar, Trash2, FileText, Table as TableIcon, Search, RefreshCw } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
 import {
   ContentCard, PageHeader, SecondaryButton, IconButton, AdminInput,
@@ -18,36 +19,34 @@ interface Subscriber {
 }
 
 const PAGE_SIZE = 10;
+const SUBSCRIBERS_QUERY_KEY = ['subscribers'];
 
 const SubscriberTable: React.FC = () => {
-  const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const fetchSubscribers = async () => {
-    try {
-      setLoading(true);
-      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/subscribers?limit=100`);
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
-      if (!response.ok) {
-        throw new Error('Failed to fetch subscribers');
-      }
-      const data = await response.json();
-      setSubscribers(Array.isArray(data) ? data : (data.data || []));
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setLoading(false);
+    const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/subscribers?limit=100`);
+    if (response.status === 401) {
+      window.location.href = '/login';
+      return [];
     }
+    if (!response.ok) {
+      throw new Error('Failed to fetch subscribers');
+    }
+    const data = await response.json();
+    return Array.isArray(data) ? data : (data.data || []);
   };
+
+  const { data: subscribers = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: SUBSCRIBERS_QUERY_KEY,
+    queryFn: fetchSubscribers,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -78,10 +77,14 @@ const SubscriberTable: React.FC = () => {
         throw new Error('Failed to delete subscriber');
       }
 
-      setSubscribers(subscribers.filter(sub => sub._id !== deleteTarget._id));
+      // Optimistically remove from cache
+      queryClient.setQueryData<Subscriber[]>(SUBSCRIBERS_QUERY_KEY, (old) =>
+        old.filter((sub) => sub._id !== deleteTarget._id)
+      );
       setDeleteId(null);
+      // Invalidate cache so next fetch is fresh
+      queryClient.invalidateQueries({ queryKey: SUBSCRIBERS_QUERY_KEY });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete subscriber');
       setDeleteId(null);
     } finally {
       setDeleting(false);
@@ -143,11 +146,10 @@ const SubscriberTable: React.FC = () => {
     XLSX.writeFile(wb, 'subscribers.xlsx');
   };
 
-  useEffect(() => {
-    fetchSubscribers();
-  }, []);
+  // React Query handles initial fetch automatically via queryKey
+  // No useEffect needed — data loads on mount and is cached
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div>
         <PageHeader title="Subscribers" subtitle="Manage newsletter subscribers" />
@@ -156,11 +158,11 @@ const SubscriberTable: React.FC = () => {
     );
   }
 
-  if (error && subscribers.length === 0) {
+  if (isError && subscribers.length === 0) {
     return (
       <div>
         <PageHeader title="Subscribers" subtitle="Manage newsletter subscribers" />
-        <ContentCard><ErrorState title="Unable to load subscribers" body={error} onRetry={fetchSubscribers} /></ContentCard>
+        <ContentCard><ErrorState title="Unable to load subscribers" body={error?.message || 'An error occurred'} onRetry={refetch} /></ContentCard>
       </div>
     );
   }
@@ -172,7 +174,7 @@ const SubscriberTable: React.FC = () => {
         subtitle="Manage newsletter subscribers"
         actions={
           <>
-            <SecondaryButton onClick={fetchSubscribers} aria-label="Refresh subscribers">
+            <SecondaryButton onClick={refetch} aria-label="Refresh subscribers">
               <RefreshCw className="h-4 w-4" /> Refresh
             </SecondaryButton>
             <SecondaryButton onClick={exportToPDF}>
@@ -233,7 +235,7 @@ const SubscriberTable: React.FC = () => {
               <Th>Status</Th>
               <Th className="text-right">Actions</Th>
             </TableHead>
-            {loading ? (
+            {isLoading ? (
               <SkeletonRows rows={5} cols={4} />
             ) : (
               <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">

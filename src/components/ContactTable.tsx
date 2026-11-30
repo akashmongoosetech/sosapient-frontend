@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Eye,
   Trash2,
@@ -13,6 +13,7 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
 import { ContactViewModal } from './admin/ContactViewModal';
 import {
@@ -37,12 +38,10 @@ interface ContactSubmission {
 
 const PAGE_SIZE = 10;
 const STATUSES: ContactSubmission['status'][] = ['new', 'read', 'replied', 'archived'];
+const CONTACTS_QUERY_KEY = ['contacts'];
 
 const ContactTable: React.FC = () => {
-  const [submissions, setSubmissions] = useState<ContactSubmission[]>([]);
-  const [filteredSubmissions, setFilteredSubmissions] = useState<ContactSubmission[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [selectedSubmission, setSelectedSubmission] = useState<ContactSubmission | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
@@ -59,35 +58,28 @@ const ContactTable: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | ContactSubmission['status']>('all');
   const [page, setPage] = useState(1);
 
-  // Fetch submissions
   const fetchSubmissions = async () => {
-    try {
-      setLoading(true);
-      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/contact?limit=100`);
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
-      const data = await response.json();
-      if (data.success) {
-        setSubmissions(Array.isArray(data.data) ? data.data : []);
-        setError(null);
-      } else {
-        throw new Error(data.message);
-      }
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to fetch submissions');
-    } finally {
-      setLoading(false);
+    const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/contact?limit=100`);
+    if (response.status === 401) {
+      window.location.href = '/login';
+      return [];
     }
+    const data = await response.json();
+    if (data.success) {
+      return Array.isArray(data.data) ? data.data : [];
+    }
+    throw new Error(data.message || 'Failed to fetch submissions');
   };
 
-  useEffect(() => {
-    fetchSubmissions();
-  }, []);
+  const { data: submissions = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: CONTACTS_QUERY_KEY,
+    queryFn: fetchSubmissions,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
-  // Filtering and searching
-  useEffect(() => {
+  // Filtering and searching (derived from cached query data)
+  const filteredSubmissions = useMemo(() => {
     let filtered = submissions;
     if (statusFilter !== 'all') {
       filtered = filtered.filter(sub => sub.status === statusFilter);
@@ -102,8 +94,7 @@ const ContactTable: React.FC = () => {
         (sub.phone && sub.phone.toLowerCase().includes(s))
       );
     }
-    setFilteredSubmissions(filtered);
-    setPage(1); // Reset to first page on filter/search change
+    return filtered;
   }, [submissions, search, statusFilter]);
 
   // Pagination
@@ -130,9 +121,13 @@ const ContactTable: React.FC = () => {
 
       const data = await response.json();
       if (data.success) {
-        setSubmissions(submissions.map(sub =>
-          sub._id === id ? { ...sub, status: newStatus } : sub
-        ));
+        // Optimistically update cache
+        queryClient.setQueryData<ContactSubmission[]>(CONTACTS_QUERY_KEY, (old) =>
+          old.map(sub =>
+            sub._id === id ? { ...sub, status: newStatus } : sub
+          )
+        );
+        queryClient.invalidateQueries({ queryKey: CONTACTS_QUERY_KEY });
         notify('success', 'Status updated successfully');
       } else {
         throw new Error(data.message);
@@ -153,7 +148,11 @@ const ContactTable: React.FC = () => {
 
       const data = await response.json();
       if (data.success) {
-        setSubmissions(submissions.filter(sub => sub._id !== deleteTarget._id));
+        // Optimistically remove from cache
+        queryClient.setQueryData<ContactSubmission[]>(CONTACTS_QUERY_KEY, (old) =>
+          old.filter(sub => sub._id !== deleteTarget._id)
+        );
+        queryClient.invalidateQueries({ queryKey: CONTACTS_QUERY_KEY });
         notify('success', 'Submission deleted successfully');
       } else {
         throw new Error(data.message);
@@ -236,11 +235,10 @@ const ContactTable: React.FC = () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Contact Submissions');
 
-    // Save the Excel file
     XLSX.writeFile(wb, 'contact_submissions.xlsx');
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div>
         <PageHeader title="Contacts" subtitle="Manage and review contact form submissions" />
@@ -249,11 +247,11 @@ const ContactTable: React.FC = () => {
     );
   }
 
-  if (error && submissions.length === 0) {
+  if (isError && submissions.length === 0) {
     return (
       <div>
         <PageHeader title="Contacts" subtitle="Manage and review contact form submissions" />
-        <ContentCard><ErrorState title="Unable to load contacts" body={error} onRetry={fetchSubmissions} /></ContentCard>
+        <ContentCard><ErrorState title="Unable to load contacts" body={error?.message || 'An error occurred'} onRetry={refetch} /></ContentCard>
       </div>
     );
   }
@@ -265,7 +263,7 @@ const ContactTable: React.FC = () => {
         subtitle="Manage and review contact form submissions"
         actions={
           <>
-            <SecondaryButton onClick={fetchSubmissions} aria-label="Refresh contacts">
+            <SecondaryButton onClick={refetch} aria-label="Refresh contacts">
               <RefreshCw className="h-4 w-4" /> Refresh
             </SecondaryButton>
             <SecondaryButton onClick={handleExportPDF}>

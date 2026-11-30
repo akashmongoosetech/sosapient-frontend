@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Eye,
   Trash2,
@@ -14,6 +14,7 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
 import { CareerViewModal } from './admin/CareerViewModal';
 import {
@@ -48,11 +49,10 @@ interface CareerApplication {
 
 const PAGE_SIZE = 10;
 const STATUSES: CareerApplication['status'][] = ['pending', 'reviewed', 'shortlisted', 'rejected'];
+const CAREERS_QUERY_KEY = ['careers'];
 
 const CareerTable: React.FC = () => {
-  const [applications, setApplications] = useState<CareerApplication[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [selectedApplication, setSelectedApplication] = useState<CareerApplication | null>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
@@ -68,32 +68,25 @@ const CareerTable: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | CareerApplication['status']>('all');
   const [page, setPage] = useState(1);
 
-  // Fetch applications
   const fetchApplications = async () => {
-    try {
-      setLoading(true);
-      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/career?limit=100`);
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
-      const data = await response.json();
-      if (data.success) {
-        setApplications(Array.isArray(data.data) ? data.data : []);
-        setError(null);
-      } else {
-        throw new Error(data.message);
-      }
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to fetch applications');
-    } finally {
-      setLoading(false);
+    const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/career?limit=100`);
+    if (response.status === 401) {
+      window.location.href = '/login';
+      return [];
     }
+    const data = await response.json();
+    if (data.success) {
+      return Array.isArray(data.data) ? data.data : [];
+    }
+    throw new Error(data.message || 'Failed to fetch applications');
   };
 
-  useEffect(() => {
-    fetchApplications();
-  }, []);
+  const { data: applications = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: CAREERS_QUERY_KEY,
+    queryFn: fetchApplications,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
   const filtered = useMemo(() => {
     let list = applications;
@@ -113,10 +106,6 @@ const CareerTable: React.FC = () => {
     }
     return list;
   }, [applications, search, statusFilter]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -141,9 +130,12 @@ const CareerTable: React.FC = () => {
 
       const data = await response.json();
       if (data.success) {
-        setApplications(applications.map(app =>
-          app._id === id ? { ...app, status: newStatus } : app
-        ));
+        queryClient.setQueryData<CareerApplication[]>(CAREERS_QUERY_KEY, (old) =>
+          old.map(app =>
+            app._id === id ? { ...app, status: newStatus } : app
+          )
+        );
+        queryClient.invalidateQueries({ queryKey: CAREERS_QUERY_KEY });
         notify('success', 'Status updated successfully');
       } else {
         throw new Error(data.message);
@@ -164,7 +156,10 @@ const CareerTable: React.FC = () => {
 
       const data = await response.json();
       if (data.success) {
-        setApplications(applications.filter(app => app._id !== deleteTarget._id));
+        queryClient.setQueryData<CareerApplication[]>(CAREERS_QUERY_KEY, (old) =>
+          old.filter(app => app._id !== deleteTarget._id)
+        );
+        queryClient.invalidateQueries({ queryKey: CAREERS_QUERY_KEY });
         notify('success', 'Application deleted successfully');
       } else {
         throw new Error(data.message);
@@ -269,11 +264,10 @@ const CareerTable: React.FC = () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Career Applications');
 
-    // Save the Excel file
     XLSX.writeFile(wb, 'career-applications.xlsx');
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div>
         <PageHeader title="Career Applications" subtitle="Manage candidate applications" />
@@ -282,11 +276,11 @@ const CareerTable: React.FC = () => {
     );
   }
 
-  if (error && applications.length === 0) {
+  if (isError && applications.length === 0) {
     return (
       <div>
         <PageHeader title="Career Applications" subtitle="Manage candidate applications" />
-        <ContentCard><ErrorState title="Unable to load applications" body={error} onRetry={fetchApplications} /></ContentCard>
+        <ContentCard><ErrorState title="Unable to load applications" body={error?.message || 'An error occurred'} onRetry={refetch} /></ContentCard>
       </div>
     );
   }
@@ -328,7 +322,7 @@ const CareerTable: React.FC = () => {
         subtitle="Manage candidate applications"
         actions={
           <>
-            <SecondaryButton onClick={fetchApplications} aria-label="Refresh applications">
+            <SecondaryButton onClick={refetch} aria-label="Refresh applications">
               <RefreshCw className="h-4 w-4" /> Refresh
             </SecondaryButton>
             <SecondaryButton onClick={exportToPDF}>
