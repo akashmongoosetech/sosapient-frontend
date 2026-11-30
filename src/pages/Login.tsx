@@ -12,7 +12,7 @@ const Login: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const redirectFor = (role: string | undefined) => {
-    navigate(role === 'ADMIN' ? '/admin' : '/', { replace: true });
+    navigate(role === 'ADMIN' || role === 'MANAGER' ? '/admin' : '/', { replace: true });
   };
 
   React.useEffect(() => {

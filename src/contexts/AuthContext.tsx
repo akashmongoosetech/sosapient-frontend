@@ -8,7 +8,7 @@ export interface AuthUser {
   email: string;
   mobile: string;
   profilePic: string;
-  role: 'USER' | 'ADMIN';
+  role: 'USER' | 'ADMIN' | 'MANAGER';
 }
 
 interface AuthContextType {

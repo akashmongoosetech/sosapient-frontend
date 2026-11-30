@@ -13,7 +13,7 @@ import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import Layout from './components/Layout/Layout';
-import ProtectedRoute, { RequireAuth } from './components/Layout/ProtectedRoute';
+import ProtectedRoute, { RequireAuth, SectionAccess } from './components/Layout/ProtectedRoute';
 import AdminLayout from './components/admin/AdminLayout';
 import Home from './pages/Home';
 import 'bootstrap-icons/font/bootstrap-icons.css';
@@ -70,6 +70,7 @@ const TrainingEditPage = lazy(() => import('./pages/admin/TrainingEditPage'));
 const TrainingDetailPage = lazy(() => import('./pages/admin/TrainingDetailPage'));
 const PaymentPage = lazy(() => import('./pages/training/PaymentPage'));
 const CandidatePage = lazy(() => import('./pages/admin/CandidatePage'));
+const UserManagementPage = lazy(() => import('./pages/admin/UserManagementPage'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 
 const RouteFallback: React.FC = () => (
@@ -125,11 +126,11 @@ function App() {
                 <Route path="admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
-                  <Route path="contact-table" element={<ContactTable />} />
-                  <Route path="career-table" element={<CareerTable />} />
+                  <Route path="contact-table" element={<SectionAccess section="contact-table" Component={ContactTable} />} />
+                  <Route path="career-table" element={<SectionAccess section="career-table" Component={CareerTable} />} />
                   <Route path="subscriber-table" element={<SubscriberTable />} />
                   <Route path="blog-admin" element={<BlogAdmin />} />
-                  <Route path="job-admin" element={<JobAdmin />} />
+                  <Route path="job-admin" element={<SectionAccess section="job-admin" Component={JobAdmin} />} />
                   <Route path="case-studies" element={<CaseStudiesPage />} />
                   <Route path="case-studies/new" element={<CaseStudyNewPage />} />
                   <Route path="case-studies/:id" element={<CaseStudyDetailPage />} />
@@ -138,18 +139,19 @@ function App() {
                   <Route path="certificates/new" element={<CertificateNewPage />} />
                   <Route path="certificates/:certificateId" element={<CertificateDetailPage />} />
                   <Route path="certificates/:certificateId/edit" element={<CertificateEditPage />} />
-                  <Route path="leads" element={<LeadsPage />} />
-                  <Route path="leads/new" element={<LeadNewPage />} />
-                  <Route path="leads/import" element={<LeadImportPage />} />
-                  <Route path="leads/:id" element={<LeadDetailPage />} />
-                  <Route path="leads/:id/edit" element={<LeadEditPage />} />
-<Route path="deals" element={<DealsPage />} />
-<Route path="trainings" element={<TrainingPage />} />
-<Route path="trainings/new" element={<TrainingNewPage />} />
-<Route path="trainings/:id" element={<TrainingDetailPage />} />
-<Route path="trainings/:id/edit" element={<TrainingEditPage />} />
-<Route path="candidates" element={<CandidatePage />} />
-<Route path="profile" element={<AdminProfile />} />
+                  <Route path="leads" element={<SectionAccess section="leads" Component={LeadsPage} />} />
+                  <Route path="leads/new" element={<SectionAccess section="leads" Component={LeadNewPage} />} />
+                  <Route path="leads/import" element={<SectionAccess section="leads" Component={LeadImportPage} />} />
+                  <Route path="leads/:id" element={<SectionAccess section="leads" Component={LeadDetailPage} />} />
+                  <Route path="leads/:id/edit" element={<SectionAccess section="leads" Component={LeadEditPage} />} />
+                  <Route path="deals" element={<SectionAccess section="deals" Component={DealsPage} />} />
+                  <Route path="trainings" element={<TrainingPage />} />
+                  <Route path="trainings/new" element={<TrainingNewPage />} />
+                  <Route path="trainings/:id" element={<TrainingDetailPage />} />
+                  <Route path="trainings/:id/edit" element={<TrainingEditPage />} />
+                  <Route path="candidates" element={<CandidatePage />} />
+                  <Route path="users" element={<SectionAccess section="users" Component={UserManagementPage} />} />
+                  <Route path="profile" element={<AdminProfile />} />
                 </Route>
 
                 {/* Public certificate verification (no login). Preferred canonical path: */}

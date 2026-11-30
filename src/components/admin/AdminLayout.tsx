@@ -21,6 +21,7 @@ const titles: Record<string, string> = {
   '/admin/leads/new': 'Add Lead',
   '/admin/leads/import': 'Import Leads',
   '/admin/candidates': 'Candidates Management',
+  '/admin/users': 'User Management',
   '/admin/profile': 'Profile'
 };
 

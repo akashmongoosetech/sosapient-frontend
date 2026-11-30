@@ -53,3 +53,115 @@ export function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Pro
     return res;
   });
 }
+
+/* ---------- User Management API ---------- */
+
+const USERS_BASE = `${getBaseUrl()}/api/admin/users`;
+
+export interface UserItem {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  mobile: string;
+  profilePic: string;
+  role: 'USER' | 'ADMIN' | 'MANAGER';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UsersPagination {
+  page: number;
+  limit: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+export interface UsersResponse {
+  success: boolean;
+  data: UserItem[];
+  pagination: UsersPagination;
+}
+
+export interface UserDetailResponse {
+  success: boolean;
+  data: UserItem;
+}
+
+export interface UserActionResponse {
+  success: boolean;
+  message: string;
+  data?: UserItem;
+}
+
+export interface CreateUserPayload {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  mobile: string;
+  profilePic?: string;
+  password: string;
+  confirmPassword: string;
+  role: 'USER' | 'ADMIN' | 'MANAGER';
+}
+
+export interface UpdateUserPayload {
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  email?: string;
+  mobile?: string;
+  profilePic?: string;
+  role?: 'USER' | 'ADMIN' | 'MANAGER';
+  password?: string;
+}
+
+export async function listUsers(params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: string;
+  status?: string;
+}): Promise<UsersResponse> {
+  const searchParams = new URLSearchParams();
+  if (params?.page) searchParams.set('page', String(params.page));
+  if (params?.limit) searchParams.set('limit', String(params.limit));
+  if (params?.search) searchParams.set('search', params.search);
+  if (params?.role) searchParams.set('role', params.role);
+  if (params?.status) searchParams.set('status', params.status);
+  const res = await authFetch(`${USERS_BASE}?${searchParams.toString()}`);
+  return res.json();
+}
+
+export async function getUser(id: string): Promise<UserDetailResponse> {
+  const res = await authFetch(`${USERS_BASE}/${id}`);
+  return res.json();
+}
+
+export async function createUser(payload: CreateUserPayload): Promise<UserActionResponse> {
+  const res = await authFetch(USERS_BASE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+export async function updateUser(id: string, payload: UpdateUserPayload): Promise<UserActionResponse> {
+  const res = await authFetch(`${USERS_BASE}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+export async function deleteUser(id: string): Promise<{ success: boolean; message: string }> {
+  const res = await authFetch(`${USERS_BASE}/${id}`, {
+    method: 'DELETE'
+  });
+  return res.json();
+}
+
