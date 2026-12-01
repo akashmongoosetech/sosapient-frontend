@@ -20,10 +20,6 @@ const CertificateEditPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/certificates/${encodeURIComponent(certificateId)}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data.success) {
         setInitial(toFormValues(data.data));

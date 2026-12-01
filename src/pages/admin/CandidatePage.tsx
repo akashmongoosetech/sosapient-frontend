@@ -74,10 +74,6 @@ const CandidatePage: React.FC = () => {
       if (courseFilter !== 'all') params.set('trainingId', courseFilter);
 
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/admin/candidates?${params.toString()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data: CandidatesResponse = await res.json();
       if (data.success) {
         setItems(Array.isArray(data.data) ? data.data : []);
@@ -115,10 +111,6 @@ const CandidatePage: React.FC = () => {
     setModalOpen(true);
     try {
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/admin/candidates/${id}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data.success && data.data) {
         setSelectedCandidate(data.data as CandidateDetail);

@@ -165,17 +165,17 @@ const Contact: React.FC = () => {
         <meta property="og:url" content="https://sosapient.in/contact" />
         <meta property="og:site_name" content="SoSapient" />
         <link rel="canonical" href="https://sosapient.in/contact" />
-        <SEOSchema
-          pageType="contact"
-          pageUrl="https://sosapient.in/contact"
-          pageTitle="Contact Us | Web Development & AI Solutions | SoSapient"
-          pageDescription="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide."
-          breadcrumbItems={[
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
-            { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://sosapient.in/contact' }
-          ]}
-        />
       </Helmet>
+      <SEOSchema
+        pageType="contact"
+        pageUrl="https://sosapient.in/contact"
+        pageTitle="Contact Us | Web Development & AI Solutions | SoSapient"
+        pageDescription="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide."
+        breadcrumbItems={[
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
+          { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://sosapient.in/contact' }
+        ]}
+      />
     <div className="bg-white dark:bg-gray-900">
       <PremiumHero
         badgeIcon="Mail"

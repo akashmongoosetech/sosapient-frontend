@@ -29,6 +29,17 @@ export function getAuthHeaders(extra: Record<string, string> = {}): Record<strin
   return token ? { Authorization: `Bearer ${token}`, ...extra } : { ...extra };
 }
 
+let onAuthFailure: (() => void) | null = null;
+let sessionInvalidated = false;
+
+export function setAuthFailureHandler(fn: () => void) {
+  onAuthFailure = fn;
+}
+
+export function resetAuthFailureGuard() {
+  sessionInvalidated = false;
+}
+
 export function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers || {});
   const token = getStoredToken() || getToken();
@@ -36,19 +47,12 @@ export function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Pro
     headers.set('Authorization', `Bearer ${token}`);
   }
   return fetch(input, { ...init, headers }).then((res) => {
-    // Central 401 handling: clear invalid session once, redirect to login (except auth pages)
-    if (res.status === 401) {
-      try {
-        const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : '';
-        const onAuthPage =
-          window.location.pathname === '/login' || window.location.pathname === '/signup';
-        if (!onAuthPage && url.includes('/api/auth/me')) {
-          localStorage.removeItem('sosapient_token');
-          localStorage.removeItem('sosapient_user');
-        }
-      } catch {
-        /* ignore storage errors */
-      }
+    // Central 401 handling: run the auth-failure handler exactly once per
+    // invalidated session. Only triggered for genuine authentication
+    // expiration; never on 403/404/500 or network failures.
+    if (res.status === 401 && !sessionInvalidated && onAuthFailure) {
+      sessionInvalidated = true;
+      onAuthFailure();
     }
     return res;
   });

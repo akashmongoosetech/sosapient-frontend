@@ -86,10 +86,6 @@ const DealsPage: React.FC = () => {
       setLoading(true);
       setError(null);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/deals?${buildParams()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data: DealListResponse = await res.json();
       if (!data.success) throw new Error('Failed to load deals');
       setItems(data.data);

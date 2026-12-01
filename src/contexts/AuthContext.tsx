@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { setAuthFailureHandler } from '../utils/api';
 
 export interface AuthUser {
   id: string;
@@ -20,7 +21,6 @@ interface AuthContextType {
   login: (identifier: string, password: string) => Promise<AuthUser>;
   signup: (payload: SignupPayload) => Promise<AuthUser>;
   logout: () => Promise<void>;
-  refresh: () => Promise<void>;
   updateProfile: (payload: ProfileUpdatePayload) => Promise<AuthUser>;
   changePassword: (payload: PasswordChangePayload) => Promise<void>;
 }
@@ -54,7 +54,6 @@ export interface PasswordChangePayload {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const TOKEN_KEY = 'sosapient_token';
-const REFRESH_KEY = 'sosapient_refresh_token';
 const USER_KEY = 'sosapient_user';
 
 function baseUrl(): string {
@@ -73,9 +72,12 @@ function readToken(): string | null {
   }
 }
 
-function readRefresh(): string | null {
+function parseJwtExp(token: string): number | null {
   try {
-    return localStorage.getItem(REFRESH_KEY);
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1]));
+    return typeof payload.exp === 'number' ? payload.exp : null;
   } catch {
     return null;
   }
@@ -92,42 +94,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [token, setToken] = useState<string | null>(() => readToken());
   const [loading, setLoading] = useState(true);
-  // Track when the current access token was issued to skip redundant
-  // /api/auth/me revalidation on app mount when the session is fresh.
-  const [tokenIssuedAt, setTokenIssuedAt] = useState<number | null>(() => {
-    try {
-      const raw = localStorage.getItem('sosapient_token_issued_at');
-      return raw ? parseInt(raw, 10) : null;
-    } catch {
-      return null;
-    }
-  });
 
-  const persist = useCallback((nextToken: string | null, nextUser: AuthUser | null, nextRefresh?: string | null) => {
+  // Guard so an invalidated session clears state and redirects exactly once
+  // even when multiple API requests return 401 concurrently.
+  const logoutOnceRef = useRef(false);
+
+  const persist = useCallback((nextToken: string | null, nextUser: AuthUser | null) => {
     setToken(nextToken);
     setUser(nextUser);
-    if (nextToken) {
-      setTokenIssuedAt(Date.now());
-      try {
-        localStorage.setItem('sosapient_token_issued_at', String(Date.now()));
-      } catch {
-        /* ignore storage errors */
-      }
-    } else {
-      setTokenIssuedAt(null);
-      try {
-        localStorage.removeItem('sosapient_token_issued_at');
-      } catch {
-        /* ignore storage errors */
-      }
-    }
     try {
       if (nextToken) localStorage.setItem(TOKEN_KEY, nextToken);
       else localStorage.removeItem(TOKEN_KEY);
-      if (nextRefresh !== undefined) {
-        if (nextRefresh) localStorage.setItem(REFRESH_KEY, nextRefresh);
-        else localStorage.removeItem(REFRESH_KEY);
-      }
       if (nextUser) localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
       else localStorage.removeItem(USER_KEY);
     } catch {
@@ -135,71 +112,79 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const tryRefreshTokens = useCallback(async (): Promise<boolean> => {
-    const rt = readRefresh();
-    if (!rt) return false;
+  const runLogout = useCallback(() => {
+    if (logoutOnceRef.current) return;
+    logoutOnceRef.current = true;
+    persist(null, null);
     try {
-      const res = await fetch(`${baseUrl()}/api/auth/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: rt })
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.token || !data?.user) return false;
-      persist(data.token as string, data.user as AuthUser, (data.refreshToken as string) || null);
-      return true;
+      window.location.replace('/login');
     } catch {
-      return false;
+      /* ignore */
     }
   }, [persist]);
 
-  const refresh = useCallback(async () => {
-    const t = readToken();
-    if (!t) {
-      persist(null, null);
-      setLoading(false);
-      return;
-    }
-    // Skip revalidation if the token was issued recently (within 5 min).
-    // Access tokens live 15 min, so a fresh token is almost certainly valid.
-    // This avoids an unnecessary /api/auth/me round-trip on every app load.
-    const now = Date.now();
-    if (tokenIssuedAt && now - tokenIssuedAt < 5 * 60 * 1000) {
-      setLoading(false);
-      return;
-    }
-    // Cached session is usable immediately; revalidate in background.
-    setLoading(false);
+  // Background revalidation of a cached session. Only called once on mount.
+  const validateCachedSession = useCallback(async (t: string) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch(`${baseUrl()}/api/auth/me`, {
         headers: { Authorization: `Bearer ${t}` },
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (res.status === 401) {
-        // Access expired → try rotating refresh once before wiping session
-        const ok = await tryRefreshTokens();
-        if (!ok) persist(null, null, null);
-      } else if (!res.ok) {
-        persist(null, null, null);
+        // Confirmed expiration -> single logout.
+        runLogout();
+        return;
+      }
+      if (!res.ok) {
+        // Ordinary API/network failure: keep cached session, do not wipe.
+        return;
+      }
+      const data = await res.json().catch(() => null);
+      if (data?.user) {
+        persist(t, data.user as AuthUser);
       } else {
-        const data = await res.json();
-        if (data?.user) persist(t, data.user as AuthUser);
-        else persist(null, null, null);
+        runLogout();
       }
     } catch {
       // Keep cached session on network timeout; next navigation revalidates.
     } finally {
       clearTimeout(timeout);
     }
-  }, [persist, tryRefreshTokens, tokenIssuedAt]);
+  }, [persist, runLogout]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    // Wire the centralized 401 handler so any API request that genuinely
+    // expires the session triggers a single logout + redirect.
+    setAuthFailureHandler(runLogout);
+    const t = readToken();
+    if (t) {
+      const exp = parseJwtExp(t);
+      if (exp && exp * 1000 <= Date.now()) {
+        // Token expired client-side. Clear once and redirect.
+        logoutOnceRef.current = true;
+        persist(null, null);
+        setLoading(false);
+        try {
+          window.location.replace('/login');
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      // Token present and not expired: trust cached session immediately so
+      // there is no login flash on refresh. Revalidate in background.
+      setLoading(false);
+      void validateCachedSession(t);
+      return;
+    }
+    // No token -> unauthenticated, no flash.
+    setLoading(false);
+  }, [validateCachedSession, persist, runLogout]);
 
   const login = useCallback(async (identifier: string, password: string) => {
+    logoutOnceRef.current = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -207,13 +192,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
-        signal: controller.signal
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.token || !data?.user) {
         throw new Error(data?.message || 'Invalid credentials');
       }
-      persist(data.token as string, data.user as AuthUser, (data.refreshToken as string) || null);
+      persist(data.token as string, data.user as AuthUser);
       return data.user as AuthUser;
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -226,6 +211,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [persist]);
 
   const signup = useCallback(async (payload: SignupPayload) => {
+    logoutOnceRef.current = false;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -233,13 +219,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-        signal: controller.signal
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.token || !data?.user) {
         throw new Error(data?.message || 'Signup failed');
       }
-      persist(data.token as string, data.user as AuthUser, (data.refreshToken as string) || null);
+      persist(data.token as string, data.user as AuthUser);
       return data.user as AuthUser;
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
@@ -261,7 +247,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
         body: JSON.stringify(payload),
-        signal: controller.signal
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.user) {
@@ -289,7 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
         body: JSON.stringify(payload),
-        signal: controller.signal
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
@@ -306,16 +292,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(async () => {
-    // Optimistic: clear state first so UI responds instantly.
+    logoutOnceRef.current = true;
     const t = readToken();
-    const rt = readRefresh();
-    persist(null, null, null);
+    persist(null, null);
     try {
       if (t) {
         await fetch(`${baseUrl()}/api/auth/logout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
-          body: JSON.stringify({ refreshToken: rt })
         });
       }
     } catch {
@@ -332,10 +316,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     login,
     signup,
     logout,
-    refresh,
     updateProfile,
-    changePassword
-  }), [user, token, loading, login, signup, logout, refresh, updateProfile, changePassword]);
+    changePassword,
+  }), [user, token, loading, login, signup, logout, updateProfile, changePassword]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

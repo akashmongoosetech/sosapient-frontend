@@ -146,10 +146,6 @@ const LeadsPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: [...selectedIds] }),
       });
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || !data.success) {
         throw new Error((data && data.message) || 'Unable to delete selected leads. Please try again.');
@@ -201,10 +197,6 @@ const LeadsPage: React.FC = () => {
       setLoading(true);
       setError(null);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads?${buildParams()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data: LeadListResponse = await res.json();
       if (!data.success) throw new Error('Failed to load leads');
       setItems(data.data);

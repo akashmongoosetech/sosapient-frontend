@@ -269,17 +269,17 @@ const Careers: React.FC = () => {
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
         <link rel="canonical" href="https://sosapient.in/careers" />
-        <SEOSchema
-          pageType="careers"
-          pageUrl="https://sosapient.in/careers"
-          pageTitle="Careers at SoSapient | Join Our Team in Ujjain, India"
-          pageDescription="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India."
-          breadcrumbItems={[
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
-            { '@type': 'ListItem', position: 2, name: 'Careers', item: 'https://sosapient.in/careers' }
-          ]}
-        />
       </Helmet>
+      <SEOSchema
+        pageType="careers"
+        pageUrl="https://sosapient.in/careers"
+        pageTitle="Careers at SoSapient | Join Our Team in Ujjain, India"
+        pageDescription="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India."
+        breadcrumbItems={[
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
+          { '@type': 'ListItem', position: 2, name: 'Careers', item: 'https://sosapient.in/careers' }
+        ]}
+      />
     <div className="bg-white dark:bg-gray-900">
       <PremiumHero
         badgeIcon="Users"

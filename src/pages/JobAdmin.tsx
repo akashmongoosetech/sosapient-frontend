@@ -55,10 +55,6 @@ const JobAdmin: React.FC = () => {
     setError(null);
     try {
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/jobs?limit=100`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data?.success) setJobs(Array.isArray(data.data) ? data.data : []);
       else setError(data?.message || 'Failed to load jobs.');

@@ -64,10 +64,6 @@ const TrainingPage: React.FC = () => {
       if (category !== 'all') params.set('category', category);
       if (status !== 'all') params.set('status', status);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings?${params.toString()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = (await res.json()) as AdminTrainingListResponse;
       if (data.success) {
         setItems(Array.isArray(data.data) ? data.data : []);

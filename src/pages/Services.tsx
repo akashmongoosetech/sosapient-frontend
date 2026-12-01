@@ -75,17 +75,17 @@ const Services: React.FC = () => {
         <meta property="og:url" content="https://sosapient.in/services" />
         <meta property="og:site_name" content="SoSapient" />
         <link rel="canonical" href="https://sosapient.in/services" />
-        <SEOSchema
-          pageType="services"
-          pageUrl="https://sosapient.in/services"
-          pageTitle="Services | AI, Cloud & Software | SoSapient"
-          pageDescription="End-to-end development, AI automation, cloud and business software: frontend, backend, mobile, UI/UX, security, chatbots, RAG, CRM, ERP and SaaS."
-          breadcrumbItems={[
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
-            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://sosapient.in/services' }
-          ]}
-        />
       </Helmet>
+      <SEOSchema
+        pageType="services"
+        pageUrl="https://sosapient.in/services"
+        pageTitle="Services | AI, Cloud & Software | SoSapient"
+        pageDescription="End-to-end development, AI automation, cloud and business software: frontend, backend, mobile, UI/UX, security, chatbots, RAG, CRM, ERP and SaaS."
+        breadcrumbItems={[
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://sosapient.in/services' }
+        ]}
+      />
       <div className="bg-white dark:bg-gray-900">
         <PremiumHero
           badgeIcon="Rocket"

@@ -30,10 +30,6 @@ const SubscriberTable: React.FC = () => {
 
   const fetchSubscribers = async () => {
     const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/subscribers?limit=100`);
-    if (response.status === 401) {
-      window.location.href = '/login';
-      return [];
-    }
     if (!response.ok) {
       throw new Error('Failed to fetch subscribers');
     }

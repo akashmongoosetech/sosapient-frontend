@@ -106,10 +106,6 @@ const LeadImportPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ records: list }),
       });
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Unable to analyze import file.');
       setSummary(data.summary);
@@ -131,10 +127,6 @@ const LeadImportPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ records, mode }),
       });
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Unable to complete import.');
       setResult(data as ImportResult);

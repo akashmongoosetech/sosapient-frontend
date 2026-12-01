@@ -60,10 +60,6 @@ const ContactTable: React.FC = () => {
 
   const fetchSubmissions = async () => {
     const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/contact?limit=100`);
-    if (response.status === 401) {
-      window.location.href = '/login';
-      return [];
-    }
     const data = await response.json();
     if (data.success) {
       return Array.isArray(data.data) ? data.data : [];

@@ -75,10 +75,6 @@ const TrainingEnrollmentPage: React.FC = () => {
       if (enrollmentStatus !== 'all') params.set('enrollmentStatus', enrollmentStatus);
       if (paymentType !== 'all') params.set('paymentType', paymentType);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/training/admin/enrollments?${params.toString()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data.success) {
         setItems(Array.isArray(data.data) ? data.data : []);

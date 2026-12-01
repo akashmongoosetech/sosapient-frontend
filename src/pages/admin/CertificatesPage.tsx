@@ -41,10 +41,6 @@ const CertificatesPage: React.FC = () => {
       if (debouncedSearch) params.set('search', debouncedSearch);
       if (status !== 'all') params.set('status', status);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/certificates?${params.toString()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data: CertificateListResponse = await res.json();
       if (data.success) {
         setItems(Array.isArray(data.data) ? data.data : []);

@@ -37,10 +37,6 @@ const RECENT_BLOGS_KEY = ['dashboard', 'recentBlogs'];
 
 async function fetchJson(path: string): Promise<any> {
   const response = await authFetch(`${import.meta.env.VITE_BASE_URL}${path}`);
-  if (response.status === 401) {
-    window.location.href = '/login';
-    return null;
-  }
   if (!response.ok) throw new Error(`Failed to fetch ${path}`);
   return response.json();
 }

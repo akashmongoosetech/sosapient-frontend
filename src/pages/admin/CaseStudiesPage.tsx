@@ -58,10 +58,6 @@ const CaseStudiesPage: React.FC = () => {
       if (category !== 'all') params.set('category', category);
       if (published !== 'all') params.set('published', published);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/case-studies?${params.toString()}`);
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data: CaseStudyListResponse = await res.json();
       if (data.success) {
         setItems(Array.isArray(data.data) ? data.data : []);

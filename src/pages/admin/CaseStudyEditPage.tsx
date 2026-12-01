@@ -24,10 +24,6 @@ const CaseStudyEditPage: React.FC = () => {
         authFetch(`${import.meta.env.VITE_BASE_URL}/api/case-studies/${id}`),
         authFetch(`${import.meta.env.VITE_BASE_URL}/api/case-studies/categories`)
       ]);
-      if (docRes.status === 401 || catRes.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await docRes.json();
       if (data.success) {
         const merged = { ...emptyFormValues(), ...toFormValues(data.data) };

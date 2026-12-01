@@ -18,10 +18,6 @@ const LeadNewPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
       });
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data.success && data.data) {
         navigate(`/admin/leads/${data.data._id}`, { replace: true });

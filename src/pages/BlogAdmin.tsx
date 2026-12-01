@@ -199,10 +199,6 @@ const BlogAdmin: React.FC = () => {
       const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/admin?limit=50`, {
         signal: signal || controller.signal
       });
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await response.json();
       if (!mountedRef.current) return;
       if (data.success) {
@@ -221,10 +217,6 @@ const BlogAdmin: React.FC = () => {
   const fetchStats = async () => {
     try {
       const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/stats`);
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await response.json();
       if (data.success && mountedRef.current) {
         setStats(data.data);
@@ -309,10 +301,6 @@ const BlogAdmin: React.FC = () => {
         body: formData as unknown as BodyInit,
         signal: controller.signal
       });
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
 
       const data = await response.json();
 
@@ -358,10 +346,6 @@ const BlogAdmin: React.FC = () => {
       const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/${blogToDelete._id}`, {
         method: 'DELETE'
       });
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
 
       const data = await response.json();
 
@@ -408,10 +392,6 @@ const BlogAdmin: React.FC = () => {
       const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/admin/${blog._id}`, {
         signal: controller.signal
       });
-      if (response.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await response.json();
       if (!mountedRef.current || editRequestRef.current !== requestId) return;
       if (!data.success || !data.data) {

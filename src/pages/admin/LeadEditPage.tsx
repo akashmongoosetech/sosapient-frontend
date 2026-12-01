@@ -33,10 +33,6 @@ const LeadEditPage: React.FC = () => {
       try {
         setLoading(true);
         const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${encodeURIComponent(id || '')}`);
-        if (res.status === 401) {
-          window.location.href = '/login';
-          return;
-        }
         const data = await res.json();
         if (data.success && data.data) {
           setInitial(toFormValues(data.data));
@@ -60,10 +56,6 @@ const LeadEditPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
       });
-      if (res.status === 401) {
-        window.location.href = '/login';
-        return;
-      }
       const data = await res.json();
       if (data.success && data.data) {
         navigate(`/admin/leads/${data.data._id}`, { replace: true });

@@ -17,10 +17,6 @@ const CaseStudyNewPage: React.FC = () => {
     (async () => {
       try {
         const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/case-studies/categories`);
-        if (res.status === 401) {
-          window.location.href = '/login';
-          return;
-        }
         const data = await res.json();
         if (Array.isArray(data.data)) setCategories(data.data);
       } catch {
