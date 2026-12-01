@@ -5,7 +5,9 @@ import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 import BookReaderLoader from '../components/Loaders/BookReaderLoader';
 import { authFetch } from '../utils/api';
+import { useAuth } from '../contexts/AuthContext';
 import { buildSlugPreview, isValidSlug } from '../utils/blog';
+import { canEditContent, canDeleteContent } from '../utils/permissions';
 import { useMemo } from 'react';
 import SafeImage from '../components/common/SafeImage';
 import { resolveImageUrl } from '../utils/imageUrl';
@@ -82,6 +84,7 @@ const newSectionId = () => {
 };
 
 const BlogAdmin: React.FC = () => {
+  const { user } = useAuth();
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
@@ -1485,19 +1488,21 @@ const BlogAdmin: React.FC = () => {
                         <div className="flex items-center justify-end space-x-2">
                           <button
                             onClick={() => handleEdit(blog)}
-                            disabled={editLoadingId === blog._id}
+                            disabled={editLoadingId === blog._id || !canEditContent(blog as unknown as { _id?: string; createdBy?: string | null }, user)}
                             aria-label={editLoadingId === blog._id ? `Loading ${blog.title}…` : `Edit ${blog.title}`}
                             title={editLoadingId === blog._id ? 'Loading…' : undefined}
                             className="text-primary-600 hover:text-primary-900 disabled:opacity-50"
                           >
                             <Edit className={`w-4 h-4 ${editLoadingId === blog._id ? 'animate-pulse' : ''}`} />
                           </button>
-                          <button
-                            onClick={() => handleDeleteClick(blog)}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {canDeleteContent(blog as unknown as { _id?: string; createdBy?: string | null }, user) && (
+                            <button
+                              onClick={() => handleDeleteClick(blog)}
+                              className="text-red-600 hover:text-red-900"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

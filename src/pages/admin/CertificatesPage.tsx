@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Pencil, Trash2, Plus, Search, RefreshCw, Link2, Ban, CheckCircle } from 'lucide-react';
 import { authFetch } from '../../utils/api';
+import { useAuth } from '../../contexts/AuthContext';
+import { canEditContent, canDeleteContent } from '../../utils/permissions';
 import {
   ContentCard, PageHeader, SecondaryButton, IconButton,
   AdminInput, AdminSelect, AdminTableShell, TableHead, Th,
@@ -13,6 +15,7 @@ import { verificationUrl } from '../../config/certificate';
 const LIMIT = 20;
 
 const CertificatesPage: React.FC = () => {
+  const { user } = useAuth();
   const [items, setItems] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -162,15 +165,19 @@ const CertificatesPage: React.FC = () => {
                 <Link to={`/admin/certificates/${c.certificateId}`} aria-label={`View ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
                   <Eye className="h-4 w-4" />
                 </Link>
-                <Link to={`/admin/certificates/${c.certificateId}/edit`} aria-label={`Edit ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
-                  <Pencil className="h-4 w-4" />
-                </Link>
+                {canEditContent(c as unknown as { _id?: string; id?: string; createdBy?: string | null }, user) && (
+                  <Link to={`/admin/certificates/${c.certificateId}/edit`} aria-label={`Edit ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
+                    <Pencil className="h-4 w-4" />
+                  </Link>
+                )}
                 <IconButton label={c.status === 'valid' ? 'Revoke' : 'Restore'} onClick={() => toggleStatus(c)}>
                   {c.status === 'valid' ? <Ban className="h-4 w-4 text-amber-600" /> : <CheckCircle className="h-4 w-4 text-green-600" />}
                 </IconButton>
-                <IconButton label="Delete" onClick={() => setDeleteId(c.certificateId)}>
-                  <Trash2 className="h-4 w-4 text-red-600" />
-                </IconButton>
+                {canDeleteContent(c as unknown as { _id?: string; id?: string; createdBy?: string | null }, user) && (
+                  <IconButton label="Delete" onClick={() => setDeleteId(c.certificateId)}>
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </IconButton>
+                )}
               </div>
               {copied === c.certificateId && <p className="mt-1 text-xs text-green-600">Verification URL copied</p>}
             </div>
@@ -221,12 +228,16 @@ const CertificatesPage: React.FC = () => {
                       <Link to={`/admin/certificates/${c.certificateId}`} aria-label={`View ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
                         <Eye className="h-4 w-4" />
                       </Link>
-                      <Link to={`/admin/certificates/${c.certificateId}/edit`} aria-label={`Edit ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
-                        <Pencil className="h-4 w-4" />
-                      </Link>
-                      <IconButton label="Delete" onClick={() => setDeleteId(c.certificateId)}>
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </IconButton>
+                      {canEditContent(c as unknown as { _id?: string; id?: string; createdBy?: string | null }, user) && (
+                        <Link to={`/admin/certificates/${c.certificateId}/edit`} aria-label={`Edit ${c.certificateId}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+                          <Pencil className="h-4 w-4" />
+                        </Link>
+                      )}
+                      {canDeleteContent(c as unknown as { _id?: string; id?: string; createdBy?: string | null }, user) && (
+                        <IconButton label="Delete" onClick={() => setDeleteId(c.certificateId)}>
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </IconButton>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Pencil, Trash2, Plus, Search, RefreshCw, Users } from 'lucide-react';
 import { authFetch } from '../../utils/api';
+import { useAuth } from '../../contexts/AuthContext';
+import { canEditContent, canDeleteContent } from '../../utils/permissions';
 import {
   ContentCard, PageHeader, SecondaryButton,
   AdminInput, AdminSelect, AdminTableShell, TableHead, Th,
@@ -19,6 +21,7 @@ type AdminTrainingListResponse = {
 const LIMIT = 20;
 
 const TrainingPage: React.FC = () => {
+  const { user } = useAuth();
   const [items, setItems] = useState<Training[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -225,7 +228,7 @@ const TrainingPage: React.FC = () => {
                 </div>
                 <StatusBadge label={item.status} tone={statusTone(item.status)} />
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-gray-800">
+                <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-gray-800">
                 <button onClick={() => toggleStatus(item)} className="text-xs font-semibold text-primary-600 hover:underline">
                   {item.status === 'published' ? 'Unpublish' : item.status === 'draft' ? 'Publish' : 'Activate'}
                 </button>
@@ -233,12 +236,16 @@ const TrainingPage: React.FC = () => {
                   <Link to={`/admin/trainings/${item._id}`} aria-label={`View ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
                     <Eye className="h-4 w-4" />
                   </Link>
-                  <Link to={`/admin/trainings/${item._id}/edit`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
-                    <Pencil className="h-4 w-4" />
-                  </Link>
-                  <button onClick={() => setDeleteId(item._id)} aria-label={`Delete ${item.title}`} className="rounded-lg p-2 text-red-600 hover:bg-red-50">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {canEditContent(item as unknown as { _id?: string; createdBy?: string | null }, user) && (
+                    <Link to={`/admin/trainings/${item._id}/edit`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100">
+                      <Pencil className="h-4 w-4" />
+                    </Link>
+                  )}
+                  {canDeleteContent(item as unknown as { _id?: string; createdBy?: string | null }, user) && (
+                    <button onClick={() => setDeleteId(item._id)} aria-label={`Delete ${item.title}`} className="rounded-lg p-2 text-red-600 hover:bg-red-50">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -299,12 +306,16 @@ const TrainingPage: React.FC = () => {
                       <Link to={`/admin/trainings/${item._id}`} aria-label={`View ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
                         <Eye className="h-4 w-4" />
                       </Link>
-                      <Link to={`/admin/trainings/${item._id}/edit`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
-                        <Pencil className="h-4 w-4" />
-                      </Link>
-                      <button onClick={() => setDeleteId(item._id)} aria-label={`Delete ${item.title}`} className="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {canEditContent(item as unknown as { _id?: string; createdBy?: string | null }, user) && (
+                        <Link to={`/admin/trainings/${item._id}/edit`} aria-label={`Edit ${item.title}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+                          <Pencil className="h-4 w-4" />
+                        </Link>
+                      )}
+                      {canDeleteContent(item as unknown as { _id?: string; createdBy?: string | null }, user) && (
+                        <button onClick={() => setDeleteId(item._id)} aria-label={`Delete ${item.title}`} className="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
