@@ -12,6 +12,8 @@ import TechMindset from '../components/about/TechMindset';
 import HomeCaseStudies from '../components/Home/HomeCaseStudies';
 import AboutFaq from '../components/about/AboutFaq';
 import AboutCta from '../components/about/AboutCta';
+import SEOSchema from '../components/seo/SEOSchema';
+import { siteUrl } from '../utils/blog';
 
 const About: React.FC = () => {
   return (
@@ -40,6 +42,16 @@ const About: React.FC = () => {
         <meta
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
+        <SEOSchema
+          pageType="about"
+          pageUrl={`${siteUrl()}/about`}
+          pageTitle="About SoSapient | Web Development & AI Company"
+          pageDescription="SoSapient is a software company in Ujjain, India building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
+          breadcrumbItems={[
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
+            { '@type': 'ListItem', position: 2, name: 'About', item: `${siteUrl()}/about` }
+          ]}
         />
       </Helmet>
 

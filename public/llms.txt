@@ -1,0 +1,79 @@
+# SoSapient — llms.txt
+# AI-friendly discoverability file for SoSapient (https://sosapient.in/)
+# This file helps AI search engines and assistants understand the company, services, and key pages.
+# All URLs listed are real and publicly accessible.
+
+## Company
+Name: SoSapient
+Website: https://sosapient.in/
+Location: Ujjain, Madhya Pradesh, India
+Industry: Information Technology and Software Development
+Description: SoSapient is an AI-powered software development and business automation company helping startups, businesses and organizations build modern digital solutions.
+Founded: 2024
+Contact Email: admin@sosapient.in
+Contact Phone: +91-9685533878
+
+## Social Profiles
+Facebook: https://www.facebook.com/profile.php?id=61553017931533
+LinkedIn: https://www.linkedin.com/company/100043699/
+Instagram: https://www.instagram.com/sosapient/
+Twitter/X: https://x.com/SoSapient_tech
+
+## Core Service Categories
+AI Development — https://sosapient.in/services/ai-development
+AI Chatbot Development — https://sosapient.in/services/chatbot-development
+RAG-Based AI Solutions — https://sosapient.in/services/rag-system-integration
+AI Agents and Business Automation — https://sosapient.in/services/ai-automations
+Workflow Automation — https://sosapient.in/services/ai-automations
+Web Application Development — https://sosapient.in/services/frontend-development
+Mobile Application Development — https://sosapient.in/services/mobile-development
+SaaS Development — https://sosapient.in/services/saas-product-development
+CRM Development — https://sosapient.in/services/custom-crm-development
+ERP Development — https://sosapient.in/services/erp-development
+Custom Software Development — https://sosapient.in/services/business-solutions
+Digital Marketing and SEO — https://sosapient.in/services/digital-marketing
+Social Media Promotion — https://sosapient.in/services/social-media-promotion
+
+## Important Public Pages
+Homepage — https://sosapient.in/
+About — https://sosapient.in/about
+Services — https://sosapient.in/services
+Industries — https://sosapient.in/industries
+Case Studies — https://sosapient.in/case-studies
+Blog — https://sosapient.in/blog
+Careers — https://sosapient.in/careers
+Contact — https://sosapient.in/contact
+Training — https://sosapient.in/training
+Privacy Policy — https://sosapient.in/privacy
+Terms of Service — https://sosapient.in/terms
+Cookies Policy — https://sosapient.in/cookies
+
+## Industry Pages
+Healthcare & Telehealth — https://sosapient.in/industries/healthcare-telehealth
+E-commerce & Retail — https://sosapient.in/industries/ecommerce-retail
+Manufacturing & Logistics — https://sosapient.in/industries/manufacturing-logistics
+Education & EdTech — https://sosapient.in/industries/education-edtech
+AI & Automation — https://sosapient.in/industries/artificial-intelligence-automation
+Cloud & DevOps — https://sosapient.in/industries/cloud-devops
+Cybersecurity — https://sosapient.in/industries/cybersecurity
+Real Estate & Proptech — https://sosapient.in/industries/proptech-real-estate
+Travel & Hospitality — https://sosapient.in/industries/travel-hospitality-tourism
+Gaming & Esports — https://sosapient.in/industries/gaming-esports
+HR Tech & Workforce Management — https://sosapient.in/industries/hrtech-workforce-management
+Professional Services & LegalTech — https://sosapient.in/industries/professional-services-legaltech
+Media & Entertainment — https://sosapient.in/industries/media-entertainment
+Logistics & Supply Chain — https://sosapient.in/industries/logistics-supply-chain
+Custom Enterprise Web Apps — https://sosapient.in/industries/custom-enterprise-web-apps
+API Integration & Performance — https://sosapient.in/industries/api-integration-performance-optimization
+Business Process Automation — https://sosapient.in/industries/business-process-automation
+
+## Sitemap
+Sitemap: https://sosapient.in/sitemap.xml
+
+## Robots
+Robots: https://sosapient.in/robots.txt
+
+## Notes
+- This is an experimental discoverability aid, not a ranking requirement.
+- All referenced URLs are real and publicly accessible as of the date below.
+- Last updated: 2026-12-01

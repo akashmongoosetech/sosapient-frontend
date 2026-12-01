@@ -18,4 +18,45 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+
 Sitemap: https://sosapient.in/sitemap.xml
