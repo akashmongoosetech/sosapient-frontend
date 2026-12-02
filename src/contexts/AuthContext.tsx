@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { setAuthFailureHandler } from '../utils/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 export interface AuthUser {
   id: string;
@@ -84,6 +85,7 @@ function parseJwtExp(token: string): number | null {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(() => {
     try {
       const raw = localStorage.getItem(USER_KEY);
@@ -295,6 +297,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logoutOnceRef.current = true;
     const t = readToken();
     persist(null, null);
+    // Clear React Query cache so no stale data from the old account persists.
+    queryClient.clear();
     try {
       if (t) {
         await fetch(`${baseUrl()}/api/auth/logout`, {

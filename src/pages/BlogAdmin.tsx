@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Edit, Trash2, Eye, Save, X, Upload, User, BarChart3 } from 'lucide-react';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
@@ -8,7 +8,7 @@ import { authFetch } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 import { buildSlugPreview, isValidSlug } from '../utils/blog';
 import { canEditContent, canDeleteContent } from '../utils/permissions';
-import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import SafeImage from '../components/common/SafeImage';
 import { resolveImageUrl } from '../utils/imageUrl';
 import {
@@ -85,14 +85,12 @@ const newSectionId = () => {
 
 const BlogAdmin: React.FC = () => {
   const { user } = useAuth();
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   // Row-level edit loading: only the clicked row disables (never the whole table).
   const [editLoadingId, setEditLoadingId] = useState<string | null>(null);
-  const [stats, setStats] = useState({ totalBlogs: 0, totalViews: 0, categoryStats: [] });
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [blogToDelete, setBlogToDelete] = useState<BlogPost | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -122,26 +120,50 @@ const BlogAdmin: React.FC = () => {
     readTime: ''
   };
 
-  const [listError, setListError] = useState<string | null>(null);
   const [blogSearch, setBlogSearch] = useState('');
   const [blogStatusFilter, setBlogStatusFilter] = useState<'all' | 'draft' | 'published' | 'archived'>('all');
   const [blogCategoryFilter, setBlogCategoryFilter] = useState('All');
 
   // Abort in-flight requests on unmount / supersede; guards setState-after-unmount.
-  const abortRef = useRef<AbortController | null>(null);
   const editRequestRef = useRef(0);
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      abortRef.current?.abort();
-    };
-  }, []);
   // Pending featured-image binary (never base64 into state; sent as multipart File).
   const imageFileRef = useRef<File | null>(null);
 
   const newClientId = () => newSectionId();
+
+  const BLOGS_QUERY_KEY = ['blogs', 'admin'];
+  const BLOGS_STATS_KEY = ['blogs', 'stats'];
+
+  const fetchBlogs = async () => {
+    const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/admin?limit=50`);
+    const data = await response.json();
+    if (!data.success) throw new Error(data.message || 'Failed to load blog posts.');
+    return Array.isArray(data.data) ? data.data : [];
+  };
+
+  const fetchStats = async () => {
+    const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/stats`);
+    const data = await response.json();
+    if (data.success) return data.data;
+    return { totalBlogs: 0, totalViews: 0, categoryStats: [] };
+  };
+
+  const { data: blogs = [], isLoading: blogsLoading, error: blogsError, refetch: refetchBlogs } = useQuery<BlogPost[]>({
+    queryKey: BLOGS_QUERY_KEY,
+    queryFn: fetchBlogs,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const { data: stats = { totalBlogs: 0, totalViews: 0, categoryStats: [] }, refetch: refetchStats } = useQuery({
+    queryKey: BLOGS_STATS_KEY,
+    queryFn: fetchStats,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const loading = blogsLoading;
+  const listError = blogsError?.message || null;
 
   const filteredBlogs = useMemo(() => {
     let list = blogs;
@@ -158,10 +180,8 @@ const BlogAdmin: React.FC = () => {
     return list;
   }, [blogs, blogSearch, blogStatusFilter, blogCategoryFilter]);
 
+  // Dashboard quick action: /admin/blog-admin?new=1 opens the create form
   useEffect(() => {
-    fetchBlogs();
-    fetchStats();
-    // Dashboard quick action: /admin/blog-admin?new=1 opens the create form
     try {
       if (new URLSearchParams(window.location.search).get('new') === '1') {
         handleNew();
@@ -193,42 +213,6 @@ const BlogAdmin: React.FC = () => {
     return () => clearTimeout(autoSaveTimer);
   }, [editingBlog]);
 
-  const fetchBlogs = async (signal?: AbortSignal) => {
-    try {
-      setLoading(true);
-      setListError(null);
-      const controller = new AbortController();
-      abortRef.current = controller;
-      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/admin?limit=50`, {
-        signal: signal || controller.signal
-      });
-      const data = await response.json();
-      if (!mountedRef.current) return;
-      if (data.success) {
-        setBlogs(Array.isArray(data.data) ? data.data : []);
-      } else {
-        setListError(data.message || 'Failed to load blog posts.');
-      }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      if (mountedRef.current) setListError('Failed to load blog posts. Please try again.');
-    } finally {
-      if (mountedRef.current) setLoading(false);
-    }
-  };
-
-  const fetchStats = async () => {
-    try {
-      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/blogs/stats`);
-      const data = await response.json();
-      if (data.success && mountedRef.current) {
-        setStats(data.data);
-      }
-    } catch {
-      // stats are optional
-    }
-  };
-
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleSave = async () => {
@@ -251,7 +235,6 @@ const BlogAdmin: React.FC = () => {
     }
 
     const controller = new AbortController();
-    abortRef.current = controller;
     const timeout = setTimeout(() => controller.abort(), 60000);
     try {
       setSaving(true);
@@ -308,9 +291,10 @@ const BlogAdmin: React.FC = () => {
       const data = await response.json();
 
       if (data.success && data.data) {
-        // Reuse the returned document: merge into the list instead of a full refetch.
-        setBlogs((prev) => {
-          const saved = data.data;
+        // Update query cache instead of direct state mutation.
+        const saved = data.data;
+        queryClient.setQueryData<BlogPost[]>(BLOGS_QUERY_KEY, (prev) => {
+          if (!prev) return [saved];
           const exists = prev.some((b) => b._id === saved._id);
           return exists ? prev.map((b) => (b._id === saved._id ? saved : b)) : [saved, ...prev];
         });
@@ -319,7 +303,7 @@ const BlogAdmin: React.FC = () => {
         setIsEditing(false);
         setEditingBlog(null);
         // Stats are independent — refresh in parallel without blocking the UI.
-        void fetchStats();
+        void refetchStats();
       } else {
         setSaveError(data.message || 'Failed to save blog post');
       }
@@ -331,7 +315,7 @@ const BlogAdmin: React.FC = () => {
       }
     } finally {
       clearTimeout(timeout);
-      if (mountedRef.current) setSaving(false);
+      setSaving(false);
     }
   };
 
@@ -353,20 +337,16 @@ const BlogAdmin: React.FC = () => {
       const data = await response.json();
 
       if (data.success) {
-        // Update state immediately without refetching
-        setBlogs(prevBlogs => prevBlogs.filter(blog => blog._id !== blogToDelete._id));
-        setStats(prevStats => ({
-          ...prevStats,
-          totalBlogs: prevStats.totalBlogs - 1
-        }));
+        refetchBlogs();
+        void refetchStats();
         setShowDeleteModal(false);
         setBlogToDelete(null);
       } else {
-        setListError(data.message || 'Failed to delete blog post');
+        setSaveError(data.message || 'Failed to delete blog post');
         setShowDeleteModal(false);
       }
     } catch {
-      setListError('Network error occurred while deleting the blog post');
+      setSaveError('Network error occurred while deleting the blog post');
       setShowDeleteModal(false);
     } finally {
       setDeleting(false);
@@ -383,12 +363,9 @@ const BlogAdmin: React.FC = () => {
   const handleEdit = async (blog: BlogPost) => {
     // List rows carry summary fields only — fetch the full document for editing.
     if (!blog._id) return;
-    // Supersede any in-flight edit fetch so switching rows never leaves a stale loader.
-    abortRef.current?.abort();
     const requestId = (editRequestRef.current += 1);
     setEditLoadingId(blog._id);
     const controller = new AbortController();
-    abortRef.current = controller;
     // Bounded wait: full docs can be megabytes on slow connections.
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
@@ -396,9 +373,9 @@ const BlogAdmin: React.FC = () => {
         signal: controller.signal
       });
       const data = await response.json();
-      if (!mountedRef.current || editRequestRef.current !== requestId) return;
+      if (editRequestRef.current !== requestId) return;
       if (!data.success || !data.data) {
-        setListError(data.message || 'Failed to load blog for editing.');
+        setSaveError(data.message || 'Failed to load blog for editing.');
         return;
       }
       const full: BlogPost = data.data;
@@ -421,15 +398,15 @@ const BlogAdmin: React.FC = () => {
       setSlugCustomized(true);
       setIsEditing(true);
     } catch (err) {
-      if (!mountedRef.current || editRequestRef.current !== requestId) return;
+      if (editRequestRef.current !== requestId) return;
       if (err instanceof DOMException && err.name === 'AbortError') {
-        setListError('Loading the blog timed out. Please check your connection and try again.');
+        setSaveError('Loading the blog timed out. Please check your connection and try again.');
       } else {
-        setListError('Failed to load blog for editing. Please try again.');
+        setSaveError('Failed to load blog for editing. Please try again.');
       }
     } finally {
       clearTimeout(timeout);
-      if (mountedRef.current && editRequestRef.current === requestId) setEditLoadingId(null);
+      if (editRequestRef.current === requestId) setEditLoadingId(null);
     }
   };
 
@@ -1361,7 +1338,7 @@ const BlogAdmin: React.FC = () => {
             <BookReaderLoader label="Loading blog page..." />
           </div>
         ) : listError && blogs.length === 0 ? (
-          <ErrorState title="Unable to load posts" body={listError} onRetry={() => { fetchBlogs(); fetchStats(); }} />
+          <ErrorState title="Unable to load posts" body={listError} onRetry={() => { refetchBlogs(); refetchStats(); }} />
         ) : filteredBlogs.length === 0 ? (          <EmptyState
             title="No blog posts found"
             body={blogs.length === 0 ? 'Create your first post to get started.' : 'No posts match your filters.'}

@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Pencil, Trash2, Plus, Upload, Phone, Globe, Users, Inbox, CheckCircle2, Copy, Check } from 'lucide-react';
 import { authFetch } from '../../utils/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   LEAD_STATUSES,
   leadStatusTone,
@@ -63,11 +64,9 @@ const STATUS_TEXT: Record<LeadStatus, string> = {
 };
 
 const LeadsPage: React.FC = () => {
-  const [items, setItems] = useState<Lead[]>([]);
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -75,23 +74,80 @@ const LeadsPage: React.FC = () => {
   const [category, setCategory] = useState('all');
   const [contact, setContact] = useState<ContactFilter>('all');
   const [sort, setSort] = useState('newest');
-  const [cities, setCities] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [stats, setStats] = useState<LeadStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [statusBusy, setStatusBusy] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  // Page-scoped multi-select: holds IDs visible on the current page only.
-  // Cleared whenever page, filters, search, sort or page size change so a
-  // stale selection can never leak into another result set (Option A).
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkConfirm, setBulkConfirm] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const headerCheckRef = useRef<HTMLInputElement>(null);
+
+  const LEADS_QUERY_KEY = (params: Record<string, string>) => ['leads', params];
+  const LEADS_META_KEY = ['leads', 'meta'];
+
+  const fetchLeads = async () => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (debouncedSearch) params.set('search', debouncedSearch);
+    if (status !== 'all') params.set('status', status);
+    if (city !== 'all') params.set('city', city);
+    if (category !== 'all') params.set('category', category);
+    if (contact === 'mobile' || contact === 'both') params.set('hasMobile', 'true');
+    if (contact === 'no-mobile' || contact === 'neither') params.set('hasMobile', 'false');
+    if (contact === 'website' || contact === 'both') params.set('hasWebsite', 'true');
+    if (contact === 'no-website' || contact === 'neither') params.set('hasWebsite', 'false');
+    const s = SORTS.find((o) => o.value === sort) || SORTS[0];
+    params.set('sortBy', s.sortBy);
+    params.set('sortOrder', s.sortOrder);
+    const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads?${params.toString()}`);
+    const data: LeadListResponse = await res.json();
+    if (!data.success) throw new Error('Failed to load leads');
+    return data;
+  };
+
+  const fetchLeadsMeta = async () => {
+    const [fres, sres] = await Promise.all([
+      authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/filter-options`),
+      authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/stats`),
+    ]);
+    const result: { cities?: string[]; categories?: string[]; stats?: LeadStats } = {};
+    if (fres.ok) {
+      const data = await fres.json();
+      if (data.success) {
+        result.cities = data.data.cities || [];
+        result.categories = data.data.categories || [];
+      }
+    }
+    if (sres.ok) {
+      const sdata = await sres.json();
+      if (sdata.success) result.stats = sdata.data;
+    }
+    return result;
+  };
+
+  const { data: leadsData, isLoading: leadsLoading, error: leadsError, refetch: refetchLeads } = useQuery<LeadListResponse>({
+    queryKey: LEADS_QUERY_KEY({ page: String(page), limit: String(limit), search: debouncedSearch, status, city, category, contact, sort }),
+    queryFn: fetchLeads,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const { data: metaData, isLoading: metaLoading, error: metaError, refetch: refetchMeta } = useQuery({
+    queryKey: LEADS_META_KEY,
+    queryFn: fetchLeadsMeta,
+    staleTime: 10 * 60 * 1000,
+    gcTime: 20 * 60 * 1000,
+  });
+
+  const items = leadsData?.data || [];
+  const totalPages = leadsData?.pagination?.totalPages || 1;
+  const totalItems = leadsData?.pagination?.total || 0;
+  const loading = leadsLoading || metaLoading;
+  const error = leadsError?.message || metaError?.message || null;
+  const cities = metaData?.cities || [];
+  const categories = metaData?.categories || [];
+  const stats = metaData?.stats || null;
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -137,117 +193,6 @@ const LeadsPage: React.FC = () => {
 
   const selectedLeads = items.filter((l) => selectedIds.has(l._id));
 
-  const confirmBulkDelete = async () => {
-    if (selectedIds.size === 0 || bulkDeleting) return;
-    setBulkDeleting(true);
-    try {
-      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/bulk-delete`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [...selectedIds] }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data || !data.success) {
-        throw new Error((data && data.message) || 'Unable to delete selected leads. Please try again.');
-      }
-      const count = typeof data.deletedCount === 'number' ? data.deletedCount : selectedIds.size;
-      setSelectedIds(new Set());
-      setBulkConfirm(false);
-      setFeedback({
-        type: 'success',
-        message: count === 1 ? '1 lead deleted successfully.' : `${count} leads deleted successfully.`,
-      });
-      // If the page was fully cleared and pages remain, step back first.
-      const remaining = items.length - count;
-      if (remaining <= 0 && page > 1) {
-        setPage(page - 1);
-      } else {
-        fetchItems();
-      }
-      fetchMeta();
-    } catch (err) {
-      // Keep the selection so the user can retry.
-      setFeedback({
-        type: 'error',
-        message: err instanceof Error ? err.message : 'Unable to delete selected leads. Please try again.',
-      });
-    } finally {
-      setBulkDeleting(false);
-    }
-  };
-
-  const buildParams = useCallback(() => {
-    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-    if (debouncedSearch) params.set('search', debouncedSearch);
-    if (status !== 'all') params.set('status', status);
-    if (city !== 'all') params.set('city', city);
-    if (category !== 'all') params.set('category', category);
-    if (contact === 'mobile' || contact === 'both') params.set('hasMobile', 'true');
-    if (contact === 'no-mobile' || contact === 'neither') params.set('hasMobile', 'false');
-    if (contact === 'website' || contact === 'both') params.set('hasWebsite', 'true');
-    if (contact === 'no-website' || contact === 'neither') params.set('hasWebsite', 'false');
-    const s = SORTS.find((o) => o.value === sort) || SORTS[0];
-    params.set('sortBy', s.sortBy);
-    params.set('sortOrder', s.sortOrder);
-    return params.toString();
-  }, [page, limit, debouncedSearch, status, city, category, contact, sort]);
-
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads?${buildParams()}`);
-      const data: LeadListResponse = await res.json();
-      if (!data.success) throw new Error('Failed to load leads');
-      setItems(data.data);
-      setTotalPages(data.pagination?.totalPages || 1);
-      setTotalItems(data.pagination?.total || 0);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load leads.');
-    } finally {
-      setLoading(false);
-    }
-  }, [buildParams]);
-
-  const fetchMeta = useCallback(async () => {
-    try {
-      // Run both metadata requests in parallel instead of sequentially.
-      const [fres, sres] = await Promise.all([
-        authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/filter-options`),
-        authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/stats`),
-      ]);
-      if (fres.ok) {
-        const data = await fres.json();
-        if (data.success) {
-          setCities(data.data.cities || []);
-          setCategories(data.data.categories || []);
-        }
-      }
-      if (sres.ok) {
-        const sdata = await sres.json();
-        if (sdata.success) setStats(sdata.data);
-      }
-    } catch {
-      // meta is non-critical; table still works
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
-
-  useEffect(() => {
-    fetchMeta();
-  }, [fetchMeta]);
-
-  const refreshAll = () => {
-    fetchItems();
-    fetchMeta();
-  };
-
-  const [convertedDeal, setConvertedDeal] = useState<{ leadId: string; dealId: string } | null>(null);
-  const [retryLeadId, setRetryLeadId] = useState<string | null>(null);
-
   const changeStatus = async (lead: Lead, next: LeadStatus) => {
     if (next === lead.status || statusBusy) return;
     setStatusBusy(lead._id);
@@ -274,9 +219,9 @@ const LeadsPage: React.FC = () => {
             if (items.length === 1 && page > 1) {
               setPage(page - 1);
             } else {
-              fetchItems();
+              refetchLeads();
             }
-            fetchMeta();
+            refetchMeta();
           } else {
             // Conversion failed: the lead keeps no deal, so it stays visible
             // by design. Offer an explicit retry.
@@ -288,14 +233,60 @@ const LeadsPage: React.FC = () => {
             });
           }
         } else {
-          setItems((prev) => prev.map((p) => (p._id === lead._id ? data.data : p)));
-          fetchMeta();
+          // Optimistic update: replace the lead in the cached query data.
+          queryClient.setQueryData<LeadListResponse>(
+            LEADS_QUERY_KEY({ page: String(page), limit: String(limit), search: debouncedSearch, status, city, category, contact, sort }),
+            (old) => {
+              if (!old) return old;
+              return { ...old, data: old.data.map((p) => (p._id === lead._id ? data.data : p)) };
+            }
+          );
+          refetchMeta();
         }
       }
     } catch {
       // keep old status on failure
     } finally {
       setStatusBusy(null);
+    }
+  };
+
+  const confirmBulkDelete = async () => {
+    if (selectedIds.size === 0 || bulkDeleting) return;
+    setBulkDeleting(true);
+    try {
+      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/bulk-delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: [...selectedIds] }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.success) {
+        throw new Error((data && data.message) || 'Unable to delete selected leads. Please try again.');
+      }
+      const count = typeof data.deletedCount === 'number' ? data.deletedCount : selectedIds.size;
+      setSelectedIds(new Set());
+      setBulkConfirm(false);
+      setFeedback({
+        type: 'success',
+        message: count === 1 ? '1 lead deleted successfully.' : `${count} leads deleted successfully.`,
+      });
+      // If the page was fully cleared and pages remain, step back first.
+      const remaining = items.length - count;
+      if (remaining <= 0 && page > 1) {
+        setPage(page - 1);
+      } else {
+        refetchLeads();
+      }
+      refetchMeta();
+    } catch (err) {
+      // Keep the selection so the user can retry.
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Unable to delete selected leads. Please try again.',
+      });
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -311,8 +302,8 @@ const LeadsPage: React.FC = () => {
         setRetryLeadId(null);
         setConvertedDeal({ leadId: retryLeadId, dealId: data.deal._id });
         setFeedback({ type: 'success', message: 'Lead converted successfully. Deal created.' });
-        fetchItems();
-        fetchMeta();
+        refetchLeads();
+        refetchMeta();
       } else {
         setFeedback({
           type: 'error',
@@ -334,7 +325,8 @@ const LeadsPage: React.FC = () => {
         if (items.length === 1 && page > 1) {
           setPage(page - 1);
         } else {
-          refreshAll();
+          refetchLeads();
+          refetchMeta();
         }
       }
     } finally {

@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Pencil, Trash2, Plus, Search, RefreshCw, Users } from 'lucide-react';
 import { authFetch } from '../../utils/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { canEditContent, canDeleteContent } from '../../utils/permissions';
 import {
@@ -22,17 +23,13 @@ const LIMIT = 20;
 
 const TrainingPage: React.FC = () => {
   const { user } = useAuth();
-  const [items, setItems] = useState<Training[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [category, setCategory] = useState<string>('all');
   const [status, setStatus] = useState<'all' | 'draft' | 'published' | 'inactive'>('all');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -44,52 +41,47 @@ const TrainingPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [search]);
 
-  const fetchCategories = useCallback(async () => {
-    try {
+  const TRAININGS_QUERY_KEY = (params: Record<string, string>) => ['trainings', params];
+
+  const fetchTrainings = async () => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(LIMIT)
+    });
+    if (debouncedSearch) params.set('search', debouncedSearch);
+    if (category !== 'all') params.set('category', category);
+    if (status !== 'all') params.set('status', status);
+    const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings?${params.toString()}`);
+    const data = (await res.json()) as AdminTrainingListResponse;
+    if (data.success) return data;
+    throw new Error(data.message || 'Failed to load trainings');
+  };
+
+  const { data: trainingsData, isLoading: trainingsLoading, error: trainingsError, refetch: refetchTrainings } = useQuery<AdminTrainingListResponse>({
+    queryKey: TRAININGS_QUERY_KEY({ page: String(page), limit: String(LIMIT), search: debouncedSearch, category, status }),
+    queryFn: fetchTrainings,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const { data: categoriesData } = useQuery<string[]>({
+    queryKey: ['trainings', 'categories'],
+    queryFn: async () => {
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/public/categories`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.data)) setCategories(data.data);
+        if (Array.isArray(data.data)) return data.data;
       }
-    } catch {
-      // filter simply stays unpopulated
-    }
-  }, []);
+      return [];
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 20 * 60 * 1000,
+  });
 
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: String(LIMIT)
-      });
-      if (debouncedSearch) params.set('search', debouncedSearch);
-      if (category !== 'all') params.set('category', category);
-      if (status !== 'all') params.set('status', status);
-      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings?${params.toString()}`);
-      const data = (await res.json()) as AdminTrainingListResponse;
-      if (data.success) {
-        setItems(Array.isArray(data.data) ? data.data : []);
-        setTotalPages(data.pagination?.totalPages || 1);
-        setTotalItems(data.pagination?.totalItems || 0);
-        setError(null);
-      } else {
-        throw new Error(data.message || 'Failed to load trainings');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load trainings');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debouncedSearch, category, status]);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
-
-  useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
+  const items = trainingsData?.data || [];
+  const totalPages = trainingsData?.pagination?.totalPages || 1;
+  const totalItems = trainingsData?.pagination?.totalItems || 0;
+  const loading = trainingsLoading;
 
   const toggleStatus = async (item: Training) => {
     const order: Record<string, string> = { draft: 'published', published: 'inactive', inactive: 'draft' };
@@ -102,7 +94,14 @@ const TrainingPage: React.FC = () => {
       });
       const data = await res.json();
       if (data.success) {
-        setItems((prev) => prev.map((p) => (p._id === item._id ? { ...p, status: nextStatus as Training['status'] } : p)));
+        // Optimistic update via query cache.
+        queryClient.setQueryData<AdminTrainingListResponse>(
+          TRAININGS_QUERY_KEY({ page: String(page), limit: String(LIMIT), search: debouncedSearch, category, status }),
+          (old) => {
+            if (!old) return old;
+            return { ...old, data: old.data.map((p) => (p._id === item._id ? { ...p, status: nextStatus as Training['status'] } : p)) };
+          }
+        );
       }
     } catch {
       // silent; row keeps old state
@@ -120,13 +119,7 @@ const TrainingPage: React.FC = () => {
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${target._id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Delete failed');
-      const remaining = items.filter((i) => i._id !== target._id);
-      if (remaining.length === 0 && page > 1) {
-        setPage(page - 1);
-      } else {
-        setItems(remaining);
-        setTotalItems((t) => Math.max(0, t - 1));
-      }
+      refetchTrainings();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete training');
     } finally {
@@ -157,7 +150,7 @@ const TrainingPage: React.FC = () => {
     return (
       <div>
         <PageHeader title="Trainings" subtitle="Manage training programs" />
-        <ContentCard><ErrorState title="Unable to load trainings" body={error} onRetry={fetchItems} /></ContentCard>
+        <ContentCard><ErrorState title="Unable to load trainings" body={error} onRetry={refetchTrainings} /></ContentCard>
       </div>
     );
   }
@@ -169,7 +162,7 @@ const TrainingPage: React.FC = () => {
         subtitle="Manage training programs"
         actions={
           <>
-            <SecondaryButton onClick={() => { fetchItems(); fetchCategories(); }} aria-label="Refresh trainings">
+            <SecondaryButton onClick={() => { refetchTrainings(); }} aria-label="Refresh trainings">
               <RefreshCw className="h-4 w-4" /> Refresh
             </SecondaryButton>
             <Link
@@ -196,7 +189,7 @@ const TrainingPage: React.FC = () => {
           </div>
           <AdminSelect value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Filter by category" className="lg:w-52">
             <option value="all">All categories</option>
-            {categories.map((c) => (
+            {categoriesData?.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </AdminSelect>

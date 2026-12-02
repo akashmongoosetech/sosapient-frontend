@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Contact, Briefcase, Users, FileText, ClipboardList, Plus, ArrowRight, Eye, BookOpen } from 'lucide-react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
 import { authFetch } from '../../utils/api';
-import { ContentCard, StatCard, EmptyState, ErrorState } from '../../components/admin/ui';
+import { ContentCard, EmptyState } from '../../components/admin/ui';
 
 interface RecentItem {
   _id: string;
@@ -18,49 +18,27 @@ interface RecentItem {
   createdAt?: string;
 }
 
-interface BlogStats {
-  totalBlogs: number;
-  totalViews: number;
-  categoryStats: { _id: string; count: number }[];
+interface DashboardSummary {
+  stats: {
+    contacts: number;
+    careers: number;
+    subscribers: number;
+    trainings: number;
+    blogs: number;
+    openJobs: number;
+    closedJobs: number;
+  };
+  recentContacts: RecentItem[];
+  recentCareers: RecentItem[];
+  recentSubscribers: RecentItem[];
+  recentTrainings: RecentItem[];
+  recentBlogs: RecentItem[];
 }
 
-const RECENT_LIMIT = 5;
-
-// Query keys
-const CONTACTS_KEY = ['dashboard', 'contacts'];
-const CAREERS_KEY = ['dashboard', 'careers'];
-const SUBS_KEY = ['dashboard', 'subscribers'];
-const TRAININGS_KEY = ['dashboard', 'trainings'];
-const BLOG_STATS_KEY = ['dashboard', 'blogStats'];
-const JOBS_KEY = ['dashboard', 'jobs'];
-const RECENT_BLOGS_KEY = ['dashboard', 'recentBlogs'];
-
-async function fetchJson(path: string): Promise<any> {
-  const response = await authFetch(`${import.meta.env.VITE_BASE_URL}${path}`);
-  if (!response.ok) throw new Error(`Failed to fetch ${path}`);
-  return response.json();
-}
-
-async function fetchRecent(path: string): Promise<RecentItem[]> {
-  const data = await fetchJson(path);
-  if (!data) return [];
-  const arr = Array.isArray(data) ? data : (data.data || []);
-  return arr.slice(0, RECENT_LIMIT);
-}
-
-async function fetchCount(path: string): Promise<{ total: number; items: RecentItem[] }> {
-  const data = await fetchJson(path);
-  if (!data) return { total: 0, items: [] };
-  const arr = Array.isArray(data) ? data : (data.data || []);
-  const total = data?.pagination?.total ?? arr.length;
-  return { total, items: arr.slice(0, RECENT_LIMIT) };
-}
-
-async function fetchBlogStats(): Promise<BlogStats | null> {
-  const data = await fetchJson('/api/blogs/stats');
-  if (!data) return null;
-  return data.data || null;
-}
+// Older sessions may have persisted the user with `_id` instead of `id`.
+// Resolve either shape so the dashboard query is never silently disabled
+// (a disabled query renders zeros with no loading state and no error).
+type PossiblyLegacyUser = { id?: string; _id?: string };
 
 const StatCardWithLoading: React.FC<{
   label: string;
@@ -94,83 +72,51 @@ const StatCardWithLoading: React.FC<{
 
 const AdminDashboard: React.FC = () => {
   const { user } = useAuth();
-  const queryClient = useQueryClient();
   const isManager = user?.role === 'MANAGER';
+  const storedUser = user as unknown as PossiblyLegacyUser | null;
+  const userId = storedUser?.id || storedUser?._id || 'anonymous';
 
-  // Individual queries per data source — each loads independently,
-  // so a slow API doesn't block the whole dashboard.
-  const contactsQuery = useQuery({
-    queryKey: CONTACTS_KEY,
-    queryFn: () => fetchCount('/api/contact?limit=5'),
-    enabled: !isManager,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+  // Single dashboard summary endpoint replaces 7 separate API calls.
+  // Query key includes userId and role (S2: no data leakage between users/roles).
+  const DASHBOARD_KEY = ['dashboard', 'summary', userId, user?.role];
+
+  const { data: summary, isLoading: dashboardLoading, error: dashboardError, refetch: refetchDashboard } = useQuery<DashboardSummary>({
+    queryKey: DASHBOARD_KEY,
+    queryFn: async () => {
+      const response = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/admin/dashboard/summary`);
+      let payload: { success?: boolean; message?: string; data?: DashboardSummary; value?: unknown } | null = null;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = null;
+      }
+      // Defensive unwrap: an older server bug cached payloads as { value, ex }.
+      // Unwrap up to two levels so a stale cache entry cannot blank the page.
+      for (let i = 0; i < 2 && payload && !payload.success && typeof payload.value === 'string'; i++) {
+        try {
+          payload = JSON.parse(payload.value);
+        } catch {
+          break;
+        }
+      }
+      if (!response.ok || !payload?.success) {
+        throw new Error(payload?.message || `Failed to load dashboard summary (${response.status})`);
+      }
+      return payload.data as DashboardSummary;
+    },
+    staleTime: 45 * 1000,
+    gcTime: 90 * 1000,
+    enabled: Boolean(userId !== 'anonymous' && user?.role),
   });
 
-  const careersQuery = useQuery({
-    queryKey: CAREERS_KEY,
-    queryFn: () => fetchCount('/api/career?limit=5'),
-    enabled: !isManager,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  const subsQuery = useQuery({
-    queryKey: SUBS_KEY,
-    queryFn: () => fetchCount('/api/subscribers?limit=5'),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  const trainingsQuery = useQuery({
-    queryKey: TRAININGS_KEY,
-    queryFn: () => fetchCount('/api/trainings?limit=5'),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  const blogStatsQuery = useQuery({
-    queryKey: BLOG_STATS_KEY,
-    queryFn: fetchBlogStats,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  const jobsQuery = useQuery({
-    queryKey: JOBS_KEY,
-    queryFn: () => fetchJson('/api/jobs?limit=100').then((d) => d?.data || []),
-    enabled: !isManager,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  const recentBlogsQuery = useQuery({
-    queryKey: RECENT_BLOGS_KEY,
-    queryFn: () => fetchRecent('/api/blogs/admin?limit=5'),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  // Extract data with safe defaults
-  const contacts = contactsQuery.data || { total: 0, items: [] };
-  const careers = careersQuery.data || { total: 0, items: [] };
-  const subs = subsQuery.data || { total: 0, items: [] };
-  const trainings = trainingsQuery.data || { total: 0, items: [] };
-  const blogStats = blogStatsQuery.data || null;
-  const jobs = jobsQuery.data || [];
-  const recentBlogs = recentBlogsQuery.data || [];
-
-  const openJobs = jobs.filter((j: any) => j.status === 'open').length;
-  const closedJobs = jobs.filter((j: any) => j.status === 'closed').length;
-  const published = blogStats?.totalBlogs ?? 0;
-
-  const recentContacts = contacts.items as RecentItem[];
-  const recentCareers = careers.items as RecentItem[];
-  const recentSubs = subs.items as RecentItem[];
-  const recentTrainings = trainings.items as RecentItem[];
-
-  // Determine if any critical widget has failed
-  const anyFailed = contactsQuery.isError || careersQuery.isError || subsQuery.isError || trainingsQuery.isError || blogStatsQuery.isError;
+  const stats = summary?.stats || {
+    contacts: 0, careers: 0, subscribers: 0, trainings: 0, blogs: 0, openJobs: 0, closedJobs: 0
+  };
+  const recentContacts = summary?.recentContacts || [];
+  const recentCareers = summary?.recentCareers || [];
+  const recentSubs = summary?.recentSubscribers || [];
+  const recentTrainings = summary?.recentTrainings || [];
+  const recentBlogs = summary?.recentBlogs || [];
 
   return (
     <div className="space-y-6">
@@ -179,54 +125,54 @@ const AdminDashboard: React.FC = () => {
           <>
             <StatCardWithLoading
               label="Contacts"
-              value={contacts.total}
-              sub={contacts.total === 1 ? '1 record total' : `${contacts.total} records total`}
+              value={stats.contacts}
+              sub={stats.contacts === 1 ? '1 record total' : `${stats.contacts} records total`}
               icon={<Contact className="h-5 w-5" />}
-              isLoading={contactsQuery.isLoading}
-              error={contactsQuery.isError}
+              isLoading={dashboardLoading}
+              error={!!dashboardError}
             />
             <StatCardWithLoading
               label="Career Applications"
-              value={careers.total}
-              sub={careers.total === 1 ? '1 record total' : `${careers.total} records total`}
+              value={stats.careers}
+              sub={stats.careers === 1 ? '1 record total' : `${stats.careers} records total`}
               icon={<Briefcase className="h-5 w-5" />}
-              isLoading={careersQuery.isLoading}
-              error={careersQuery.isError}
+              isLoading={dashboardLoading}
+              error={!!dashboardError}
             />
           </>
         )}
         <StatCardWithLoading
           label="Subscribers"
-          value={subs.total}
-          sub={subs.total === 1 ? '1 record total' : `${subs.total} records total`}
+          value={stats.subscribers}
+          sub={stats.subscribers === 1 ? '1 record total' : `${stats.subscribers} records total`}
           icon={<Users className="h-5 w-5" />}
-          isLoading={subsQuery.isLoading}
-          error={subsQuery.isError}
+          isLoading={dashboardLoading}
+          error={!!dashboardError}
         />
         <StatCardWithLoading
           label="Published Blogs"
-          value={published}
-          sub={`${blogStats?.totalViews ?? 0} total views`}
+          value={stats.blogs}
+          sub={stats.blogs === 1 ? '1 post total' : `${stats.blogs} posts total`}
           icon={<FileText className="h-5 w-5" />}
-          isLoading={blogStatsQuery.isLoading}
-          error={blogStatsQuery.isError}
+          isLoading={dashboardLoading}
+          error={!!dashboardError}
         />
         <StatCardWithLoading
           label="Trainings"
-          value={trainings.total}
-          sub={trainings.total === 1 ? '1 record total' : `${trainings.total} records total`}
+          value={stats.trainings}
+          sub={stats.trainings === 1 ? '1 record total' : `${stats.trainings} records total`}
           icon={<BookOpen className="h-5 w-5" />}
-          isLoading={trainingsQuery.isLoading}
-          error={trainingsQuery.isError}
+          isLoading={dashboardLoading}
+          error={!!dashboardError}
         />
         {!isManager && (
           <StatCardWithLoading
             label="Open Jobs"
-            value={openJobs}
-            sub={`${closedJobs} closed`}
+            value={stats.openJobs}
+            sub={`${stats.closedJobs} closed`}
             icon={<ClipboardList className="h-5 w-5" />}
-            isLoading={jobsQuery.isLoading}
-            error={jobsQuery.isError}
+            isLoading={dashboardLoading}
+            error={!!dashboardError}
           />
         )}
       </div>
@@ -258,19 +204,6 @@ const AdminDashboard: React.FC = () => {
               View trainings <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          {(blogStats?.categoryStats?.length ?? 0) > 0 && (
-            <div className="mt-5 border-t border-gray-200 pt-4 dark:border-gray-700">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Posts by category</h3>
-              <ul className="mt-2 space-y-1.5">
-                {blogStats.categoryStats.map((c) => (
-                  <li key={c._id} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">{c._id}</span>
-                    <span className="font-semibold text-gray-900 dark:text-white">{c.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </ContentCard>
 
         {!isManager && (
@@ -281,7 +214,7 @@ const AdminDashboard: React.FC = () => {
                 <Eye className="h-4 w-4" /> All
               </Link>
             </div>
-            {contactsQuery.isLoading ? (
+            {dashboardLoading ? (
               <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />)}</div>
             ) : recentContacts.length === 0 ? (
               <div className="py-6 text-center text-sm text-gray-500">No contact submissions yet.</div>
@@ -302,7 +235,7 @@ const AdminDashboard: React.FC = () => {
                   <Eye className="h-4 w-4" /> All
                 </Link>
               </div>
-              {subsQuery.isLoading ? (
+              {dashboardLoading ? (
                 <div className="mt-4 space-y-2">{[0, 1].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />)}</div>
               ) : recentSubs.length === 0 ? (
                 <p className="py-4 text-center text-sm text-gray-500">No subscribers yet.</p>
@@ -329,7 +262,7 @@ const AdminDashboard: React.FC = () => {
                   <Eye className="h-4 w-4" /> All
                 </Link>
               </div>
-              {careersQuery.isLoading ? (
+              {dashboardLoading ? (
               <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />)}</div>
               ) : recentCareers.length === 0 ? (
                 <div className="py-6 text-center text-sm text-gray-500">No applications yet.</div>
@@ -373,7 +306,7 @@ const AdminDashboard: React.FC = () => {
                   <Eye className="h-4 w-4" /> All
                 </Link>
               </div>
-              {subsQuery.isLoading ? (
+              {dashboardLoading ? (
                 <div className="mt-4 space-y-2">{[0, 1].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />)}</div>
               ) : recentSubs.length === 0 ? (
                 <p className="py-4 text-center text-sm text-gray-500">No subscribers yet.</p>
@@ -416,7 +349,7 @@ const AdminDashboard: React.FC = () => {
                 <Eye className="h-4 w-4" /> All
               </Link>
             </div>
-            {trainingsQuery.isLoading ? (
+            {dashboardLoading ? (
               <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />)}</div>
             ) : recentTrainings.length === 0 ? (
               <p className="py-4 text-center text-sm text-gray-500">No trainings yet.</p>
@@ -453,13 +386,13 @@ const AdminDashboard: React.FC = () => {
         )}
       </div>
 
-      {anyFailed && (
+      {!!dashboardError && (
         <EmptyState
           title="Some sections failed to load"
           body="One or more data sources could not be reached. The numbers above show what loaded successfully."
           action={
             <button
-              onClick={() => queryClient.invalidateQueries()}
+              onClick={() => refetchDashboard()}
               className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 min-h-[40px]"
             >
               Retry all

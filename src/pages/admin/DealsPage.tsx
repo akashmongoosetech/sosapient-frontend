@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, Trash2 } from 'lucide-react';
 import { authFetch } from '../../utils/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatLeadDate } from '../../types/lead';
 import { formatDealDate, type Deal, type DealListResponse } from '../../types/deal';
 import {
@@ -32,21 +33,20 @@ const SORTS = [
 ];
 
 const DealsPage: React.FC = () => {
-  const [items, setItems] = useState<Deal[]>([]);
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [city, setCity] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [sort, setSort] = useState('newest');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [viewId, setViewId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Deep link from lead conversion feedback: /admin/deals?open=<dealId>
   useEffect(() => {
@@ -57,19 +57,10 @@ const DealsPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      setDebouncedSearch(search.trim());
-      setPage(1);
-    }, 350);
-    return () => window.clearTimeout(t);
-  }, [search]);
+  const DEALS_QUERY_KEY = (params: Record<string, string>) => ['deals', params];
 
-  const buildParams = useCallback(() => {
+  const fetchDeals = async () => {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (debouncedSearch) params.set('search', debouncedSearch);
     if (city.trim()) params.set('city', city.trim());
@@ -78,29 +69,32 @@ const DealsPage: React.FC = () => {
     const s = SORTS.find((o) => o.value === sort) || SORTS[0];
     params.set('sortBy', s.sortBy);
     params.set('sortOrder', s.sortOrder);
-    return params.toString();
-  }, [page, limit, debouncedSearch, city, dateFrom, dateTo, sort]);
+    const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/deals?${params.toString()}`);
+    const data: DealListResponse = await res.json();
+    if (!data.success) throw new Error('Failed to load deals');
+    return data;
+  };
 
-  const fetchItems = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/deals?${buildParams()}`);
-      const data: DealListResponse = await res.json();
-      if (!data.success) throw new Error('Failed to load deals');
-      setItems(data.data);
-      setTotalPages(data.pagination?.totalPages || 1);
-      setTotalItems(data.pagination?.total || 0);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load deals.');
-    } finally {
-      setLoading(false);
-    }
-  }, [buildParams]);
+  const { data: dealsData, isLoading: dealsLoading, error: dealsError, refetch: refetchDeals } = useQuery<DealListResponse>({
+    queryKey: DEALS_QUERY_KEY({ page: String(page), limit: String(limit), search: debouncedSearch, city, dateFrom, dateTo, sort }),
+    queryFn: fetchDeals,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const items = dealsData?.data || [];
+  const totalPages = dealsData?.pagination?.totalPages || 1;
+  const totalItems = dealsData?.pagination?.total || 0;
+  const loading = dealsLoading;
+  const error = dealsError?.message || null;
 
   useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
+    const t = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [search]);
 
   const clearFilters = () => {
     setSearch('');
@@ -167,7 +161,7 @@ const DealsPage: React.FC = () => {
         </div>
       </div>
 
-      {error && items.length === 0 && <ErrorState title="Failed to load deals" body={error} onRetry={fetchItems} />}
+      {error && items.length === 0 && <ErrorState title="Failed to load deals" body={error} onRetry={refetchDeals} />}
 
       {!loading && !error && items.length === 0 && (
         <EmptyState
@@ -329,7 +323,7 @@ const DealsPage: React.FC = () => {
           onClose={() => setViewId(null)}
           onDeleted={() => {
             setViewId(null);
-            fetchItems();
+            refetchDeals();
           }}
         />
       )}
@@ -350,7 +344,7 @@ const DealsPage: React.FC = () => {
             if (res.ok && data && data.success) {
               setFeedback({ type: 'success', message: 'Deal deleted successfully. The source lead was kept.' });
               if (items.length === 1 && page > 1) setPage(page - 1);
-              else fetchItems();
+              else refetchDeals();
             } else {
               setFeedback({ type: 'error', message: (data && data.message) || 'Unable to delete deal.' });
             }
