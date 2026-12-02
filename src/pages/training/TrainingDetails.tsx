@@ -67,6 +67,7 @@ const TrainingDetails: React.FC = () => {
     message: string;
   }) => {
     if (!training) return;
+    setEnrollError(null);
     setEnrolling(true);
     try {
       const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/training/enroll`, {
@@ -270,7 +271,7 @@ const TrainingDetails: React.FC = () => {
 
       {/* Content */}
       <section className="py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs + back */}
           <nav className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-8">
             <a href="/" className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
@@ -329,7 +330,7 @@ const TrainingDetails: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left column: content */}
-            <div className="lg:col-span-8 space-y-10">
+            <div className="lg:col-span-7 space-y-10">
               {/* Full description */}
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Overview</h2>
@@ -450,7 +451,7 @@ const TrainingDetails: React.FC = () => {
             </div>
 
             {/* Right column: Enrollment + FAQ */}
-            <div className="lg:col-span-4 space-y-8">
+            <div className="lg:col-span-5 space-y-8">
               {enrollError && (
                 <div className="rounded-lg p-4 border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30">
                   <div className="flex items-start gap-3">
