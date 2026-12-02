@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Upload, FileJson, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { authFetch } from '../../utils/api';
 import {
@@ -44,6 +45,7 @@ function cellText(value: unknown): string {
 
 const LeadImportPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>('upload');
   const [fileName, setFileName] = useState('');
   const [records, setRecords] = useState<unknown[]>([]);
@@ -130,6 +132,7 @@ const LeadImportPage: React.FC = () => {
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Unable to complete import.');
       setResult(data as ImportResult);
+      await queryClient.invalidateQueries({ queryKey: ['leads'] });
       setStep('done');
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'Unable to complete import.');

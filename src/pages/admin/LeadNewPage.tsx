@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../../utils/api';
 import LeadForm, { emptyLeadForm, type LeadFormValues } from '../../components/leads/LeadForm';
 import { PageHeader } from '../../components/admin/ui';
 
 const LeadNewPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -20,6 +22,7 @@ const LeadNewPage: React.FC = () => {
       });
       const data = await res.json();
       if (data.success && data.data) {
+        await queryClient.invalidateQueries({ queryKey: ['leads'] });
         navigate(`/admin/leads/${data.data._id}`, { replace: true });
       } else {
         setServerError(data.message || 'Failed to create lead.');

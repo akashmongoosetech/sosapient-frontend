@@ -1,38 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState, useCallback } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PageHeader, ContentCard } from '../../components/admin/ui';
 import { TrainingForm } from '../../components/training/TrainingForm';
-import { Training } from '../../types/training';
 import { authFetch } from '../../utils/api';
 
 const TrainingEditPage: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [training, setTraining] = useState<Training | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-    const fetchTraining = async () => {
-      try {
-        const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${id}`);
-        const data = await res.json();
-        if (!cancelled) {
-          if (data.success) setTraining(data.data);
-          else setError(data.message || 'Training not found');
-        }
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load training');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    fetchTraining();
-    return () => { cancelled = true; };
-  }, [id]);
+  const { data: training, isLoading, error } = useQuery({
+    queryKey: ['training', id],
+    queryFn: async () => {
+      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${id}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message || 'Training not found');
+      return data.data;
+    },
+    enabled: Boolean(id),
+  });
 
   const handleSave = useCallback(async (values: any) => {
     setBusy(true);
@@ -91,15 +79,17 @@ const TrainingEditPage: React.FC = () => {
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Failed to update training');
+      await queryClient.invalidateQueries({ queryKey: ['trainings'] });
+      await queryClient.invalidateQueries({ queryKey: ['training', id] });
       navigate(`/admin/trainings/${id}`);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to update training');
     } finally {
       setBusy(false);
     }
-  }, [id, navigate]);
+  }, [id, navigate, queryClient]);
 
-  if (loading && !training) {
+  if (isLoading && !training) {
     return (
       <div>
         <PageHeader title="Edit Training" subtitle="Update training program" />
@@ -112,9 +102,9 @@ const TrainingEditPage: React.FC = () => {
       <div>
         <PageHeader title="Edit Training" subtitle="Update training program" />
         <ContentCard className="p-4">
-          <div className="py-16 text-center text-red-600 dark:text-red-400">{error || 'Training not found'}</div>
+          <div className="py-16 text-center text-red-600 dark:text-red-400">{error?.message || 'Training not found'}</div>
           <div className="text-center mt-4">
-            <a href="/admin/trainings" className="text-primary-600 hover:underline">Back to list</a>
+            <Link to="/admin/trainings" className="text-primary-600 hover:underline">Back to list</Link>
           </div>
         </ContentCard>
       </div>
@@ -169,18 +159,18 @@ const TrainingEditPage: React.FC = () => {
         subtitle="Update training program"
         actions={
           <>
-            <a
-              href={`/admin/trainings/${id}`}
+            <Link
+              to={`/admin/trainings/${id}`}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
             >
               View
-            </a>
-            <a
-              href="/admin/trainings"
+            </Link>
+            <Link
+              to="/admin/trainings"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
             >
               Back to list
-            </a>
+            </Link>
           </>
         }
       />

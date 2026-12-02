@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../../utils/api';
 import LeadForm, { emptyLeadForm, type LeadFormValues } from '../../components/leads/LeadForm';
 import { PageHeader, LoadingState, ErrorState } from '../../components/admin/ui';
@@ -22,30 +23,22 @@ function toFormValues(doc: Lead): LeadFormValues {
 const LeadEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [initial, setInitial] = useState<LeadFormValues | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        setLoading(true);
-        const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${encodeURIComponent(id || '')}`);
-        const data = await res.json();
-        if (data.success && data.data) {
-          setInitial(toFormValues(data.data));
-        } else {
-          setLoadError(data.message || 'Lead not found.');
-        }
-      } catch (err) {
-        setLoadError(err instanceof Error ? err.message : 'Failed to load lead.');
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [id]);
+  const { data: lead, isLoading, error } = useQuery({
+    queryKey: ['lead', id],
+    queryFn: async () => {
+      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${encodeURIComponent(id || '')}`);
+      const data = await res.json();
+      if (data.success && data.data) return data.data as Lead;
+      throw new Error(data.message || 'Lead not found.');
+    },
+    enabled: Boolean(id),
+  });
+
+  const initial: LeadFormValues | null = lead ? toFormValues(lead) : null;
 
   const handleSubmit = async (values: LeadFormValues) => {
     setSubmitting(true);
@@ -58,6 +51,8 @@ const LeadEditPage: React.FC = () => {
       });
       const data = await res.json();
       if (data.success && data.data) {
+        await queryClient.invalidateQueries({ queryKey: ['leads'] });
+        await queryClient.invalidateQueries({ queryKey: ['lead', id] });
         navigate(`/admin/leads/${data.data._id}`, { replace: true });
       } else {
         setServerError(data.message || 'Failed to update lead.');
@@ -69,12 +64,12 @@ const LeadEditPage: React.FC = () => {
     }
   };
 
-  if (loading) return <LoadingState message="Loading lead…" />;
-  if (loadError || !initial) {
+  if (isLoading) return <LoadingState message="Loading lead…" />;
+  if (error || !initial) {
     return (
       <div>
         <PageHeader title="Edit Lead" subtitle="Could not load this lead" />
-        <ErrorState title="Could not load lead" body={loadError || 'Lead not found.'} onRetry={() => navigate('/admin/leads')} />
+        <ErrorState title="Could not load lead" body={error?.message || 'Lead not found.'} onRetry={() => navigate('/admin/leads')} />
       </div>
     );
   }

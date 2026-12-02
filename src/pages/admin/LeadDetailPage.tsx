@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Pencil,
   Trash2,
@@ -53,33 +54,30 @@ function Row({ label, children, className = '' }: { label: string; children: Rea
 const LeadDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [doc, setDoc] = useState<Lead | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedField, setCopiedField] = useState<'phone' | 'web' | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        setLoading(true);
-        const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${encodeURIComponent(id || '')}`);
-        const data = await res.json();
-        if (data.success && data.data) {
-          setDoc(data.data);
-        } else {
-          setLoadError(data.message || 'Lead not found.');
-        }
-      } catch (err) {
-        setLoadError(err instanceof Error ? err.message : 'Failed to load lead.');
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [id]);
+  // Cached detail query: revisiting a lead within the stale window renders
+  // instantly from cache while refreshing in the background.
+  const {
+    data: doc,
+    isLoading: loading,
+    error: loadError,
+    refetch,
+  } = useQuery<Lead>({
+    queryKey: ['lead', id],
+    enabled: Boolean(id),
+    queryFn: async () => {
+      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${encodeURIComponent(id || '')}`);
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.success && data.data) return data.data as Lead;
+      throw new Error((data && data.message) || 'Lead not found.');
+    },
+  });
 
   const [convertMsg, setConvertMsg] = useState<{ type: 'success' | 'error'; text: string; dealId?: string } | null>(null);
   const [linkedDealId, setLinkedDealId] = useState<string | null>(null);
@@ -118,8 +116,11 @@ const LeadDetailPage: React.FC = () => {
       });
       const data = await res.json();
       if (data.success && data.data) {
-        setDoc(data.data);
+        queryClient.setQueryData(['lead', id], data.data);
+        // Status/convert changes are shown in the leads list — keep it in sync.
+        void queryClient.invalidateQueries({ queryKey: ['leads'] });
         if (next === 'Converted') {
+          void queryClient.invalidateQueries({ queryKey: ['deals'] });
           if (data.deal && data.deal._id) {
             setConvertMsg({ type: 'success', text: 'Lead converted successfully. Deal created.', dealId: data.deal._id });
           } else {
@@ -145,6 +146,8 @@ const LeadDetailPage: React.FC = () => {
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.success && data.deal) {
         setConvertMsg({ type: 'success', text: 'Deal created successfully.', dealId: data.deal._id });
+        void queryClient.invalidateQueries({ queryKey: ['deals'] });
+        void queryClient.invalidateQueries({ queryKey: ['leads'] });
       } else {
         setConvertMsg({ type: 'error', text: (data && data.message) || 'Deal could not be created. Please try again.' });
       }
@@ -160,6 +163,8 @@ const LeadDetailPage: React.FC = () => {
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/leads/${doc._id}`, { method: 'DELETE' });
       const data = await res.json().catch(() => null);
       if (res.ok && data && data.success) {
+        // Refresh the cached leads list so the deleted row disappears at once.
+        void queryClient.invalidateQueries({ queryKey: ['leads'] });
         navigate('/admin/leads', { replace: true });
       }
     } finally {
@@ -193,10 +198,11 @@ const LeadDetailPage: React.FC = () => {
 
   if (loading) return <LoadingState message="Loading lead…" />;
   if (loadError || !doc) {
+    const errMsg = loadError instanceof Error ? loadError.message : loadError ? String(loadError) : 'Lead not found.';
     return (
       <div className="space-y-4">
         <PageHeader title="Lead Details" subtitle="Could not load this lead" />
-        <ErrorState title="Could not load lead" body={loadError || 'Lead not found.'} onRetry={() => navigate('/admin/leads')} />
+        <ErrorState title="Could not load lead" body={errMsg} onRetry={() => { void refetch(); }} />
       </div>
     );
   }

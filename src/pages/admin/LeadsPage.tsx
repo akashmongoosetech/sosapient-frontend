@@ -525,7 +525,16 @@ const LeadsPage: React.FC = () => {
         </div>
       )}
 
-      {error && items.length === 0 && <ErrorState title="Failed to load leads" body={error} onRetry={refreshAll} />}
+      {error && items.length === 0 && (
+        <ErrorState
+          title="Failed to load leads"
+          body={error}
+          onRetry={() => {
+            refetchLeads();
+            refetchMeta();
+          }}
+        />
+      )}
 
       {!loading && !error && items.length === 0 && (
         <EmptyState

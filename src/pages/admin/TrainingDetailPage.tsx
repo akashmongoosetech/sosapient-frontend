@@ -1,50 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, Pencil, Trash2, ArrowLeft } from 'lucide-react';
 import { PageHeader, ContentCard, StatusBadge, SecondaryButton, ConfirmDialog, LoadingState, ErrorState } from '../../components/admin/ui';
-import { Training } from '../../types/training';
 import { authFetch } from '../../utils/api';
 import { resolveImageUrl } from '../../utils/imageUrl';
 
 const TrainingDetailPage: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [training, setTraining] = useState<Training | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // Delete failures are surfaced in the same error UI the load used to use
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-    const fetchTraining = async () => {
-      try {
-        const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${id}`);
-        const data = await res.json();
-        if (!cancelled) {
-          if (data.success) setTraining(data.data);
-          else setError(data.message || 'Training not found');
-        }
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load training');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    fetchTraining();
-    return () => { cancelled = true; };
-  }, [id]);
+  const { data: training, isLoading, error, refetch } = useQuery({
+    queryKey: ['training', id],
+    queryFn: async () => {
+      const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${id}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message || 'Training not found');
+      return data.data;
+    },
+    enabled: Boolean(id),
+  });
 
   const confirmDelete = async () => {
     try {
       setDeleting(true);
+      setActionError(null);
       const res = await authFetch(`${import.meta.env.VITE_BASE_URL}/api/trainings/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!data.success) throw new Error(data.message || 'Delete failed');
+      await queryClient.invalidateQueries({ queryKey: ['trainings'] });
       navigate('/admin/trainings');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete training');
+      setActionError(err instanceof Error ? err.message : 'Failed to delete training');
     } finally {
       setDeleting(false);
       setDeleteId(null);
@@ -60,7 +52,9 @@ const TrainingDetailPage: React.FC = () => {
     }
   };
 
-  if (loading && !training) {
+  const errorMessage = actionError || error?.message || null;
+
+  if (isLoading && !training) {
     return (
       <div>
         <PageHeader title="Training Details" subtitle="View training program" />
@@ -68,12 +62,19 @@ const TrainingDetailPage: React.FC = () => {
       </div>
     );
   }
-  if (error || !training) {
+  if (errorMessage || !training) {
     return (
       <div>
         <PageHeader title="Training Details" subtitle="View training program" />
         <ContentCard className="p-4">
-          <ErrorState title="Unable to load training" body={error || 'Training not found'} onRetry={() => { setLoading(true); window.location.reload(); }} />
+          <ErrorState
+            title="Unable to load training"
+            body={errorMessage || 'Training not found'}
+            onRetry={() => {
+              setActionError(null);
+              refetch();
+            }}
+          />
         </ContentCard>
       </div>
     );
@@ -86,12 +87,12 @@ const TrainingDetailPage: React.FC = () => {
         subtitle={`Slug: ${training.slug}`}
         actions={
           <>
-            <a
-              href={`/admin/trainings/${id}/edit`}
+            <Link
+              to={`/admin/trainings/${id}/edit`}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
             >
               <Pencil className="w-4 h-4" /> Edit
-            </a>
+            </Link>
             <a
               href={`/training/${training.slug}`}
               target="_blank"
@@ -100,12 +101,12 @@ const TrainingDetailPage: React.FC = () => {
             >
               <Eye className="w-4 h-4" /> View live
             </a>
-            <a
-              href="/admin/trainings"
+            <Link
+              to="/admin/trainings"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
             >
               <ArrowLeft className="w-4 h-4" /> Back to list
-            </a>
+            </Link>
           </>
         }
       />

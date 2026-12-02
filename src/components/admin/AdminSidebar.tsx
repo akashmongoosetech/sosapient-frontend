@@ -19,6 +19,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { prefetchSection } from '../../utils/prefetch';
 
 export interface AdminNavItem {
   to: string;
@@ -125,6 +126,8 @@ const SidebarBody: React.FC<{ collapsed: boolean; onNavigate: () => void; onLogo
                     to={item.to}
                     end={item.end}
                     onClick={onNavigate}
+                    onMouseEnter={() => prefetchSection(item.to)}
+                    onFocus={() => prefetchSection(item.to)}
                     title={collapsed ? item.label : undefined}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
