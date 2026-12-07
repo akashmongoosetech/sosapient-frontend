@@ -291,17 +291,73 @@ const Footer: React.FC = () => {
           ))}
         </div>
 
+        {/* Cities & Markets */}
+        <div className="mt-12 border-t border-white/10 pt-10 lg:pt-12">
+          <div className="grid grid-cols-2 gap-10 sm:gap-12 lg:gap-16">
+            <div className="col-span-2 lg:col-span-1">
+              <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-6">Cities</h4>
+              <div className="flex flex-wrap gap-3">
+                {['Ujjain (HQ)', 'Indore', 'Bhopal', 'Mumbai', 'Pune', 'Bengaluru', 'Delhi NCR', 'Hyderabad', 'Ahmedabad', 'Dubai'].map((city) => (
+                  <span key={city} className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">
+                    {city}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="col-span-2 lg:col-span-1">
+              <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-6">Markets we serve</h4>
+              <div className="flex flex-wrap gap-3">
+                {['India', 'UAE', 'United States', 'United Kingdom', 'Canada', 'Netherlands', 'Singapore', 'Hong Kong', 'Philippines'].map((market) => (
+                  <span key={market} className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">
+                    {market}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Find us on */}
+        <div className="mt-12 border-t border-white/10 pt-10 lg:pt-12">
+          <div className="flex items-center gap-6 flex-wrap">
+            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Find us on</span>
+            {[
+              { name: 'Clutch', href: 'https://clutch.co/profile/sosapient' },
+              { name: 'The Manifest', href: 'https://themanifest.com/sosapient' },
+              { name: 'Sortlist', href: 'https://app.sortlist.com/sosapient' },
+              { name: 'TechBehemoths', href: 'https://techbehemoths.com/company/sosapient' },
+            ].map((platform) => (
+              <a
+                key={platform.name}
+                href={platform.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-sm font-medium text-gray-300 hover:text-white transition-colors"
+              >
+                {platform.name}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Bottom bar */}
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 sm:flex-row">
+        <div className="mt-10 border-t border-white/10 pt-10 pb-8 lg:pt-12 sm:flex sm:items-center sm:justify-between">
           <p className="text-xs text-gray-500">
             © {new Date().getFullYear()} SoSapient. All rights reserved. Crafted in Ujjain, India.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6 mt-4 sm:mt-0 flex-wrap">
             <Link to="/contact" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
               Contact
             </Link>
             <Link to="/careers" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
               Careers
+            </Link>
+            <Link to="/privacy" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
+              Terms
             </Link>
             <button
               type="button"
