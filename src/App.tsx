@@ -18,6 +18,7 @@ import AdminLayout from './components/admin/AdminLayout';
 import Home from './pages/Home';
 import { CITY_LANDING_SLUGS } from './data/cityPages';
 import { COUNTRY_LANDING_SLUGS } from './data/countryPages';
+import { DOMAIN_LANDING_SLUGS } from './data/domainPages';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 // Heavy / rarely-visited pages are code-split so the first paint
@@ -105,6 +106,7 @@ const CityLanding = lazy(() => import('./pages/CityLanding'));
 // src/data/countries.ts so the footer links to it. Add future countries here.
 const IndiaLanding = lazy(() => import('./pages/countries/IndiaLanding'));
 const CountryLanding = lazy(() => import('./pages/countries/CountryLanding'));
+const DomainLanding = lazy(() => import('./pages/domains/DomainLanding'));
 
 const RouteFallback: React.FC = () => (
   <div className="flex min-h-screen items-center justify-center text-gray-500">Loading…</div>
@@ -159,6 +161,10 @@ function App() {
                   {/* Template country pages — explicit slugs from src/data/countryPages.ts */}
                   {COUNTRY_LANDING_SLUGS.map((slug) => (
                     <Route key={slug} path={slug} element={<CountryLanding />} />
+                  ))}
+                  {/* Engineering domain pages — src/pages/domains/ (see src/data/domainPages.ts) */}
+                  {DOMAIN_LANDING_SLUGS.map((slug) => (
+                    <Route key={slug} path={`engineering-domains/${slug}`} element={<DomainLanding />} />
                   ))}
                   {/* Self profile for any authenticated role (ADMIN and USER) */}
                   <Route path="profile" element={<RequireAuth><Profile /></RequireAuth>} />

@@ -44,6 +44,15 @@ export const STATIC_ROUTES = [
   ['/singapore', 'monthly', '0.8'],
   ['/hong-kong', 'monthly', '0.8'],
   ['/philippines', 'monthly', '0.8'],
+  // Engineering domain landing pages (src/pages/domains/ — keep in sync with
+  // src/data/domainPages.ts; add new domains here)
+  ['/engineering-domains/ai-intelligent-automation', 'monthly', '0.9'],
+  ['/engineering-domains/enterprise-systems-erp-crm', 'monthly', '0.9'],
+  ['/engineering-domains/web-cloud-saas-engineering', 'monthly', '0.9'],
+  ['/engineering-domains/ecommerce-cms-marketplaces', 'monthly', '0.9'],
+  ['/engineering-domains/mobile-applications-design', 'monthly', '0.9'],
+  ['/engineering-domains/digital-marketing-social-media', 'monthly', '0.9'],
+  ['/engineering-domains/hire-dedicated-developers', 'monthly', '0.9'],
   // Local location landing pages (Step 6)
   ['/it-company-indore', 'monthly', '0.9'],
   ['/ai-company-indore', 'monthly', '0.9'],

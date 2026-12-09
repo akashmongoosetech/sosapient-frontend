@@ -151,9 +151,10 @@ const markets = COUNTRY_PAGES;
 
 const directories = [
   { name: 'Clutch', href: 'https://clutch.co/profile/sosapient' },
-  { name: 'The Manifest', href: 'https://themanifest.com/sosapient' },
   { name: 'Sortlist', href: 'https://app.sortlist.com/sosapient' },
   { name: 'TechBehemoths', href: 'https://techbehemoths.com/company/sosapient' },
+  { name: 'Agency Spotter', href: 'https://www.agencyspotter.com/sosapient' },
+  { name: 'Designrush', href: 'https://www.designrush.com/agency/profile/sosapient#reviews' },
 ];
 
 const legalLinks = [
@@ -493,36 +494,60 @@ const Footer: React.FC = () => {
           className={`${T.divider} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between`}
         >
           <div className="flex flex-col items-start gap-3">
-            {/*
-              TechBehemoths verification badge.
-              Keep ALL of the following true — verification breaks otherwise:
-                - the link stays a normal followed link (never rel="nofollow")
-                - it renders in the served HTML (this site is prerendered by
-                  scripts/prerender.mjs, so the footer ships as static HTML on
-                  every page — do NOT move this behind a client-only render)
-                - cdn.techbehemoths.com stays in the img-src CSP allowlist
-                  (public/_headers), or the image is blocked
-              The white chip is required: the badge SVG uses dark navy text
-              (#242F46) which is unreadable on this dark footer.
-            */}
-            <a
-              href="https://techbehemoths.com/company/sosapient"
-              target="_blank"
-              rel="noopener"
-              data-techbehemoths-verification
-              aria-label="Verified company on TechBehemoths"
-              className="inline-flex rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-white/20 transition hover:shadow-md"
-            >
-              <img
-                src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
-                alt="TechBehemoths Verification"
-                className="h-10 w-auto"
-                loading="eager"
-                decoding="async"
-                width={123}
-                height={40}
+            <div className="flex flex-wrap items-center gap-3">
+              {/*
+                TechBehemoths verification badge.
+                Keep ALL of the following true — verification breaks otherwise:
+                  - the link stays a normal followed link (never rel="nofollow")
+                  - it renders in the served HTML (this site is prerendered by
+                    scripts/prerender.mjs, so the footer ships as static HTML on
+                    every page — do NOT move this behind a client-only render)
+                  - cdn.techbehemoths.com stays in the img-src CSP allowlist
+                    (public/_headers), or the image is blocked
+                The white chip is required: the badge SVG uses dark navy text
+                (#242F46) which is unreadable on this dark footer.
+              */}
+              <a
+                href="https://techbehemoths.com/company/sosapient"
+                target="_blank"
+                rel="noopener"
+                data-techbehemoths-verification
+                aria-label="Verified company on TechBehemoths"
+                className="inline-flex rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-white/20 transition hover:shadow-md"
+              >
+                <img
+                  src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+                  alt="TechBehemoths Verification"
+                  className="h-10 w-auto"
+                  loading="eager"
+                  decoding="async"
+                  width={123}
+                  height={40}
+                />
+              </a>
+
+              {/* DesignRush agency reviews badge */}
+              <script
+                type="text/javascript"
+                src="https://www.designrush.com/topbest/js/widgets/agency-reviews.js"
               />
-            </a>
+              <a
+                href="https://www.designrush.com/agency/profile/sosapient#reviews"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Read SoSapient reviews on DesignRush"
+                className="inline-flex items-center justify-center transition-transform hover:scale-105"
+              >
+                <img
+                  src="/logo/designrush.png"
+                  alt="Read SoSapient reviews on DesignRush"
+                  width="180"
+                  height="90"
+                  loading="lazy"
+                  className="w-[120px] sm:w-[140px] h-auto object-contain"
+                />
+              </a>
+            </div>
 
             <p className={`${T.small} text-gray-500`}>
               © {new Date().getFullYear()} SoSapient. All rights reserved. Crafted in Ujjain, India.

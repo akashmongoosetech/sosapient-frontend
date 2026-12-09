@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Moon, Sun, ChevronDown, ArrowRight, ArrowUpRight, Info, Newspaper, Briefcase, Mail, Facebook, Linkedin, Instagram, Twitter, Sparkles } from 'lucide-react';
+import { Menu, X, Moon, Sun, ChevronDown, ArrowRight, ArrowUpRight, Info, Newspaper, Briefcase, Mail, Facebook, Linkedin, Instagram, Twitter, Sparkles, Bot, Building2, Cloud, Store, Smartphone, Megaphone, UserPlus, type LucideIcon } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SERVICES, SERVICE_CATEGORIES, servicesByCategory } from '../../data/services';
 import { INDUSTRIES } from '../../data/industries';
+import { DOMAIN_PAGES, type DomainIconKey } from '../../data/domainPages';
 import { serviceIcon } from '../services/ServiceCard';
 
 const LOGO_URL = 'https://ik.imagekit.io/sentyaztie/Dlogo.png?updatedAt=1749928182723';
@@ -15,6 +16,17 @@ const socialLinks = [
   { label: 'Instagram', href: 'https://www.instagram.com/sosapient/', Icon: Instagram },
   { label: 'Twitter', href: 'https://x.com/SoSapient_tech', Icon: Twitter },
 ];
+
+/** Engineering domain icon keys → lucide components (data stays icon-free). */
+const DOMAIN_ICONS: Record<DomainIconKey, LucideIcon> = {
+  ai: Bot,
+  erp: Building2,
+  cloud: Cloud,
+  commerce: Store,
+  mobile: Smartphone,
+  marketing: Megaphone,
+  hire: UserPlus,
+};
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -297,10 +309,48 @@ const Header: React.FC = () => {
                         onMouseEnter={openServices}
                         onMouseLeave={scheduleCloseServices}
                       >
-                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className={`${panelCls} rounded-3xl`}>
                           <div className="h-1 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-500" aria-hidden="true" />
-                          <div className="grid gap-0 lg:grid-cols-[300px_1fr]">
+                          <div className="grid gap-0 lg:grid-cols-[250px_270px_1fr] xl:grid-cols-[280px_300px_1fr]">
+                            {/* Engineering Domains — routes from src/data/domainPages.ts */}
+                            <div className="border-b border-gray-100 bg-gray-50/70 p-5 dark:border-white/10 dark:bg-white/[0.02] lg:border-b-0 lg:border-r">
+                              <p className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-widest text-gray-900 dark:text-white">
+                                <span className="h-px w-4 bg-gradient-to-r from-primary-500 to-secondary-500" aria-hidden="true" />
+                                Engineering Domains
+                              </p>
+                              <ul className="mt-3 space-y-0.5">
+                                {DOMAIN_PAGES.map((d, di) => {
+                                  const Icon = DOMAIN_ICONS[d.icon];
+                                  return (
+                                    <motion.li
+                                      key={d.slug}
+                                      initial={{ opacity: 0, x: -8 }}
+                                      animate={{ opacity: 1, x: 0 }}
+                                      transition={{ delay: 0.03 * di, duration: 0.22 }}
+                                    >
+                                      <Link
+                                        to={`/engineering-domains/${d.slug}`}
+                                        onClick={() => setServicesOpen(false)}
+                                        title={d.headline}
+                                        className="group flex items-center gap-2.5 rounded-lg px-2 py-2 transition-all duration-150 hover:translate-x-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-white/10"
+                                      >
+                                        <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${d.gradient} text-white shadow-sm transition-transform duration-150 group-hover:scale-105`}>
+                                          <Icon className="h-4 w-4" aria-hidden="true" />
+                                        </span>
+                                        <span className="min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-800 group-hover:text-primary-700 dark:text-gray-200 dark:group-hover:text-primary-300">
+                                          {d.name}
+                                        </span>
+                                        <ArrowUpRight
+                                          className="h-3.5 w-3.5 shrink-0 text-gray-300 opacity-0 transition group-hover:text-primary-600 group-hover:opacity-100 dark:text-gray-600 dark:group-hover:text-primary-400"
+                                          aria-hidden="true"
+                                        />
+                                      </Link>
+                                    </motion.li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
                             {/* Spotlight card */}
                             <div className="relative overflow-hidden bg-gradient-to-br from-secondary-700 to-primary-600 p-6 text-white lg:p-7">
                               <div
@@ -607,6 +657,17 @@ const Header: React.FC = () => {
                               {item.hasMenu && (
                                 <>
                                   <MobileSubLink to="/services" close={() => setIsMenuOpen(false)} title="View All Services" badge={String(SERVICES.length)} strong />
+                                  <div>
+                                    <p className="px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+                                      Engineering Domains
+                                    </p>
+                                    {DOMAIN_PAGES.map((d) => {
+                                      const Icon = DOMAIN_ICONS[d.icon];
+                                      return (
+                                        <MobileSubLink key={d.slug} to={`/engineering-domains/${d.slug}`} close={() => setIsMenuOpen(false)} icon={<Icon className="h-4 w-4" aria-hidden="true" />} gradient={d.gradient} title={d.name} sub={d.headline} />
+                                      );
+                                    })}
+                                  </div>
                                   {SERVICE_CATEGORIES.map((cat) => (
                                     <div key={cat.id}>
                                       <p className="px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
