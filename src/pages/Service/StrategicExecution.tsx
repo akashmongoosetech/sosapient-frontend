@@ -112,7 +112,7 @@ const StrategicExecution = () => {
         </div>
         <div className="container mx-auto px-4">
           <img
-            src="/service/car4.png"
+            src="/service/car4.webp"
             style={{ width: "100%" }}
             alt="SoSapient service delivery illustration"
             loading="lazy"

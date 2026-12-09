@@ -23,7 +23,7 @@ const Leadership: React.FC = () => (
       <SectionHead
         eyebrow="Leadership"
         title="Meet our leadership"
-        sub="Experienced leaders combining technical expertise with strategic vision to guide Sosapient's mission."
+        sub="Experienced leaders combining technical expertise with strategic vision to guide SoSapient's mission."
       />
       <div className="grid gap-6 md:grid-cols-3">
         {TEAM.map((m, i) => (

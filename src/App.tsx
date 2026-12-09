@@ -16,6 +16,7 @@ import Layout from './components/Layout/Layout';
 import ProtectedRoute, { RequireAuth, SectionAccess } from './components/Layout/ProtectedRoute';
 import AdminLayout from './components/admin/AdminLayout';
 import Home from './pages/Home';
+import { CITY_LANDING_SLUGS } from './data/cityPages';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 // Heavy / rarely-visited pages are code-split so the first paint
@@ -72,6 +73,30 @@ const PaymentPage = lazy(() => import('./pages/training/PaymentPage'));
 const CandidatePage = lazy(() => import('./pages/admin/CandidatePage'));
 const UserManagementPage = lazy(() => import('./pages/admin/UserManagementPage'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
+// Local landing pages (Step 6). Explicit routes — a single catch-all
+// `:slug` at this level would swallow other top-level paths and shadow
+// NotFound. Slugs must match STATIC_ROUTES in scripts/lib/routes.mjs and
+// src/data/locations.ts.
+const LocationPage = lazy(() => import('./pages/LocationPage'));
+const LOCATION_SLUGS = [
+  'it-company-indore',
+  'ai-company-indore',
+  'software-development-indore',
+  'ai-automation-indore',
+  'it-company-ujjain',
+  'ai-company-ujjain',
+  'software-development-ujjain',
+  'it-company-bhopal',
+  'ai-company-bhopal',
+];
+
+// Bespoke city landing pages — explicit paths only (no catch-all, so NotFound
+// still works). Slugs must match STATIC_ROUTES in scripts/lib/routes.mjs.
+// Add future cities here (and to routes.mjs) as separate lazy routes.
+const UjjainLanding = lazy(() => import('./pages/UjjainLanding'));
+const IndoreLanding = lazy(() => import('./pages/IndoreLanding'));
+// Template city pages — slugs come from src/data/cityPages.ts (single source).
+const CityLanding = lazy(() => import('./pages/CityLanding'));
 
 const RouteFallback: React.FC = () => (
   <div className="flex min-h-screen items-center justify-center text-gray-500">Loading…</div>
@@ -110,6 +135,17 @@ function App() {
                   <Route path="privacy" element={<Privacy />} />
                   <Route path="terms" element={<Terms />} />
                   <Route path="cookies" element={<Cookies />} />
+                  {/* Local landing pages — exact slugs only (see LOCATION_SLUGS) */}
+                  {LOCATION_SLUGS.map((slug) => (
+                    <Route key={slug} path={slug} element={<LocationPage />} />
+                  ))}
+                  {/* Bespoke city pages. See src/pages/*Landing.tsx */}
+                  <Route path="software-company-in-ujjain" element={<UjjainLanding />} />
+                  <Route path="software-company-in-indore" element={<IndoreLanding />} />
+                  {/* Template city pages — explicit slugs from src/data/cityPages.ts */}
+                  {CITY_LANDING_SLUGS.map((slug) => (
+                    <Route key={slug} path={`software-company-in-${slug}`} element={<CityLanding />} />
+                  ))}
                   {/* Self profile for any authenticated role (ADMIN and USER) */}
                   <Route path="profile" element={<RequireAuth><Profile /></RequireAuth>} />
                 </Route>

@@ -1,1 +1,5 @@
+# Old city-page URLs (pre-keyword-slug) → new keyword slugs, permanent.
+/locations/*    /software-company-in-:splat    301
+
+# SPA fallback (must stay last — first match wins).
 /*    /index.html   200

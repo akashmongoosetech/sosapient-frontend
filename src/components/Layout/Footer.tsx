@@ -12,18 +12,182 @@ import {
   Instagram,
   ArrowRight,
   ArrowUp,
+  ArrowUpRight,
   Send,
-  CheckCircle,
   AlertCircle,
+  type LucideIcon,
 } from 'lucide-react';
 import { fadeUp } from '../Home/shared';
+
+/* ------------------------------------------------------------------ */
+/* Design tokens: one place to keep sizes consistent across the footer */
+/* ------------------------------------------------------------------ */
+const T = {
+  // Column headings: all identical
+  heading: 'text-sm font-semibold text-white',
+  // Every link / body line: all identical
+  link: 'text-sm text-gray-400 transition-colors duration-200 hover:text-white',
+  // Chips / legal / meta: all identical
+  small: 'text-xs',
+  // Every icon container: all identical
+  iconBox:
+    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-violet-300 ring-1 ring-white/10',
+  divider: 'border-t border-white/10',
+  focus:
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-secondary-900',
+} as const;
+
+type FooterLink = { name: string; path: string; cta?: boolean };
+
+const footerLinks: Record<string, FooterLink[]> = {
+  Company: [
+    { name: 'About Us', path: '/about' },
+    { name: 'Our Team', path: '/about#team' },
+    { name: 'Careers', path: '/careers' },
+    { name: 'Contact', path: '/contact' },
+  ],
+  Services: [
+    { name: 'Frontend Development', path: '/services/frontend-development' },
+    { name: 'AI Development', path: '/services/ai-development' },
+    { name: 'AI Automations', path: '/services/ai-automations' },
+    { name: 'RAG System Integration', path: '/services/rag-system-integration' },
+    { name: 'Custom CRM Development', path: '/services/custom-crm-development' },
+    { name: 'SaaS Product Development', path: '/services/saas-product-development' },
+    { name: 'Digital Marketing', path: '/services/digital-marketing' },
+    { name: 'Social Media Promotion', path: '/services/social-media-promotion' },
+    { name: 'View all services', path: '/services', cta: true },
+  ],
+  Industries: [
+    { name: 'Healthcare & Telehealth', path: '/industries/healthcare-telehealth' },
+    { name: 'E-commerce & Retail', path: '/industries/ecommerce-retail' },
+    { name: 'AI & Automation', path: '/industries/artificial-intelligence-automation' },
+    { name: 'Cloud & DevOps', path: '/industries/cloud-devops' },
+    { name: 'Cybersecurity', path: '/industries/cybersecurity' },
+    { name: 'Education & EdTech', path: '/industries/education-edtech' },
+    { name: 'Manufacturing & Logistics', path: '/industries/manufacturing-logistics' },
+    { name: 'View all industries', path: '/industries', cta: true },
+  ],
+  Resources: [
+    { name: 'Blog', path: '/blog' },
+    { name: 'Case Studies', path: '/case-studies' },
+    { name: 'Portfolio', path: '/portfolio' },
+    { name: 'Support', path: '/contact' },
+  ],
+};
+
+const socialLinks: { icon: LucideIcon; href: string; label: string }[] = [
+  { icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61553017931533', label: 'Facebook' },
+  { icon: Twitter, href: 'https://x.com/SoSapient_tech', label: 'Twitter' },
+  { icon: Linkedin, href: 'https://www.linkedin.com/company/100043699/', label: 'LinkedIn' },
+  { icon: Instagram, href: 'https://www.instagram.com/sosapient/', label: 'Instagram' },
+];
+
+type ContactItem = { label: string; value: string; href?: string };
+type ContactGroup = { title: string; icon: LucideIcon; items: ContactItem[] };
+
+const contactGroups: ContactGroup[] = [
+  {
+    title: 'Email us',
+    icon: Mail,
+    items: [
+      { label: 'General', value: 'admin@sosapient.in', href: 'mailto:admin@sosapient.in' },
+      { label: 'Sales', value: 'sales@sosapient.in', href: 'mailto:sales@sosapient.in' },
+      { label: 'HR', value: 'hrd@sosapient.in', href: 'mailto:hrd@sosapient.in' },
+    ],
+  },
+  {
+    title: 'Call us',
+    icon: Phone,
+    items: [
+      { label: 'Sales & general', value: '+91-9685533878', href: 'tel:+919685533878' },
+      { label: 'HR', value: '+91-8815596247', href: 'tel:+918815596247' },
+    ],
+  },
+  {
+    title: 'Visit us',
+    icon: MapPin,
+    items: [{ label: 'Head office', value: 'Anand Nagar, Vasant Vihar, Ujjain (M.P.) 456010, India' }],
+  },
+];
+
+// Cities we mention in the footer. Every city here has a real page under
+// /software-company-in-<slug> (bespoke for Ujjain & Indore, template for the rest —
+// see src/data/cityPages.ts). Add a new city there first, then here.
+const cities: { name: string; path?: string }[] = [
+  { name: 'Ujjain (HQ)', path: '/software-company-in-ujjain' },
+  { name: 'Indore', path: '/software-company-in-indore' },
+  { name: 'Bhopal', path: '/software-company-in-bhopal' },
+  { name: 'Mumbai', path: '/software-company-in-mumbai' },
+  { name: 'Pune', path: '/software-company-in-pune' },
+  { name: 'Bengaluru', path: '/software-company-in-bengaluru' },
+  { name: 'Delhi NCR', path: '/software-company-in-delhi-ncr' },
+  { name: 'Hyderabad', path: '/software-company-in-hyderabad' },
+  { name: 'Ahmedabad', path: '/software-company-in-ahmedabad' },
+  { name: 'Dubai', path: '/software-company-in-dubai' },
+  { name: 'Kolkata', path: '/software-company-in-kolkata' },
+  { name: 'Chennai', path: '/software-company-in-chennai' },
+  { name: 'Surat', path: '/software-company-in-surat' },
+  { name: 'Jaipur', path: '/software-company-in-jaipur' },
+  { name: 'Lucknow', path: '/software-company-in-lucknow' },
+  { name: 'Coimbatore', path: '/software-company-in-coimbatore' },
+  { name: 'Nagpur', path: '/software-company-in-nagpur' },
+  { name: 'Visakhapatnam', path: '/software-company-in-visakhapatnam' },
+  { name: 'Vadodara', path: '/software-company-in-vadodara' },
+  { name: 'Kochi', path: '/software-company-in-kochi' },
+  { name: 'Chandigarh', path: '/software-company-in-chandigarh' },
+  { name: 'Ludhiana', path: '/software-company-in-ludhiana' },
+  { name: 'Nashik', path: '/software-company-in-nashik' },
+  { name: 'Rajkot', path: '/software-company-in-rajkot' },
+  { name: 'Bhubaneswar', path: '/software-company-in-bhubaneswar' },
+  { name: 'Thiruvananthapuram', path: '/software-company-in-thiruvananthapuram' },
+  { name: 'Patna', path: '/software-company-in-patna' },
+  { name: 'Raipur', path: '/software-company-in-raipur' },
+  { name: 'Kanpur', path: '/software-company-in-kanpur' },
+  { name: 'Ranchi', path: '/software-company-in-ranchi' },
+];
+
+const markets = [
+  'India',
+  'UAE',
+  'United States',
+  'United Kingdom',
+  'Canada',
+  'Netherlands',
+  'Singapore',
+  'Hong Kong',
+  'Philippines',
+];
+
+const directories = [
+  { name: 'Clutch', href: 'https://clutch.co/profile/sosapient' },
+  { name: 'The Manifest', href: 'https://themanifest.com/sosapient' },
+  { name: 'Sortlist', href: 'https://app.sortlist.com/sosapient' },
+  { name: 'TechBehemoths', href: 'https://techbehemoths.com/company/sosapient' },
+];
+
+const legalLinks = [
+  { name: 'Privacy Policy', path: '/privacy' },
+  { name: 'Terms', path: '/terms' },
+  { name: 'Cookies', path: '/cookies' },
+];
+
+const Chip: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <li
+    className={`${T.small} inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-gray-300`}
+  >
+    {children}
+  </li>
+);
 
 const Footer: React.FC = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
+  const [status, setStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({
+    type: null,
+    message: '',
+  });
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,9 +197,7 @@ const Footer: React.FC = () => {
     try {
       const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/subscribe`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, website }),
       });
 
@@ -49,109 +211,76 @@ const Footer: React.FC = () => {
       trackFormSubmit('newsletter');
       navigate('/thank-you');
     } catch (error) {
-      setStatus({ type: 'error', message: error instanceof Error ? error.message : 'Failed to subscribe' });
+      setStatus({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Failed to subscribe',
+      });
     } finally {
       setBusy(false);
     }
   };
 
-  const footerLinks = {
-    Company: [
-      { name: 'About Us', path: '/about' },
-      { name: 'Our Team', path: '/about#team' },
-      { name: 'Careers', path: '/careers' },
-      { name: 'Contact', path: '/contact' },
-    ],
-    Services: [
-      { name: 'Frontend Development', path: '/services/frontend-development' },
-      { name: 'AI Development', path: '/services/ai-development' },
-      { name: 'AI Automations', path: '/services/ai-automations' },
-      { name: 'RAG System Integration', path: '/services/rag-system-integration' },
-      { name: 'Custom CRM Development', path: '/services/custom-crm-development' },
-      { name: 'SaaS Product Development', path: '/services/saas-product-development' },
-      { name: 'Digital Marketing', path: '/services/digital-marketing' },
-      { name: 'Social Media Promotion', path: '/services/social-media-promotion' },
-      { name: 'View All Services →', path: '/services' },
-    ],
-    Industries: [
-      { name: 'Healthcare & Telehealth', path: '/industries/healthcare-telehealth' },
-      { name: 'E-commerce & Retail', path: '/industries/ecommerce-retail' },
-      { name: 'AI & Automation', path: '/industries/artificial-intelligence-automation' },
-      { name: 'Cloud & DevOps', path: '/industries/cloud-devops' },
-      { name: 'Cybersecurity', path: '/industries/cybersecurity' },
-      { name: 'Education & EdTech', path: '/industries/education-edtech' },
-      { name: 'Manufacturing & Logistics', path: '/industries/manufacturing-logistics' },
-      { name: 'View All Industries →', path: '/industries' },
-    ],
-    Resources: [
-      { name: 'Blog', path: '/blog' },
-      { name: 'Case Studies', path: '/case-studies' },
-      { name: 'Portfolio', path: '/portfolio' },
-      { name: 'Privacy Policy', path: '/privacy' },
-      { name: 'Terms', path: '/terms' },
-      { name: 'Cookies', path: '/cookies' },
-      { name: 'Support', path: '/contact' },
-    ],
+  const resetCookieConsent = () => {
+    try {
+      localStorage.removeItem('sosapient_consent');
+    } catch {
+      /* ignore */
+    }
+    window.location.reload();
   };
-
-  const socialLinks = [
-    { icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61553017931533', label: 'Facebook' },
-    { icon: Twitter, href: 'https://x.com/SoSapient_tech', label: 'Twitter' },
-    { icon: Linkedin, href: 'https://www.linkedin.com/company/100043699/', label: 'LinkedIn' },
-    { icon: Instagram, href: 'https://www.instagram.com/sosapient/', label: 'Instagram' },
-  ];
-
-  const contactRows = [
-    { icon: Mail, sub: 'Contact', label: 'admin@sosapient.in', href: 'mailto:admin@sosapient.in' },
-    { icon: Mail, sub: 'Sales', label: 'sales@sosapient.in', href: 'mailto:sales@sosapient.in' },
-    { icon: Mail, sub: 'HR', label: 'hrd@sosapient.in', href: 'mailto:hrd@sosapient.in' },
-    { icon: Phone, sub: 'HR', label: '+91-8815596247', href: 'tel:+918815596247' },
-    { icon: Phone, sub: 'Sales & Contact', label: '+91-9685533878', href: 'tel:+919685533878' },
-    { icon: MapPin, label: 'Anand Nagar, Vasant Vihar, Ujjain (M.P.) 456010 India' },
-  ];
 
   return (
     <footer className="relative overflow-hidden bg-secondary-900 text-gray-300">
-      {/* Ambient decor */}
+      {/* Ambient background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div
-          className="absolute inset-0 opacity-[0.12]"
+          className="absolute inset-0 opacity-[0.08]"
           style={{
             backgroundImage: 'radial-gradient(rgba(183,163,215,0.8) 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
+            backgroundSize: '28px 28px',
           }}
         />
-        <div className="absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-primary-600/25 blur-3xl motion-reduce:animate-none animate-float-slow" />
-        <div className="absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-secondary-600/25 blur-3xl motion-reduce:animate-none animate-float-slower" />
+        <div className="absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-primary-600/20 blur-3xl motion-reduce:animate-none animate-float-slow" />
+        <div className="absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-secondary-600/20 blur-3xl motion-reduce:animate-none animate-float-slower" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-400/60 to-transparent" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Newsletter band */}
-        <motion.div
+        {/* ============ 1. Newsletter ============ */}
+        <motion.section
           {...fadeUp}
-          className="relative -mb-2 mt-12 overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8 lg:p-10"
+          aria-labelledby="footer-newsletter-title"
+          className="relative mt-12 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8 lg:p-10"
         >
           <div
-            className="pointer-events-none absolute inset-0 opacity-60"
+            className="pointer-events-none absolute inset-0 opacity-50"
             aria-hidden="true"
-            style={{ backgroundImage: 'linear-gradient(120deg, rgba(109,77,148,0.35) 0%, rgba(57,38,155,0.35) 100%)' }}
+            style={{
+              backgroundImage:
+                'linear-gradient(120deg, rgba(109,77,148,0.35) 0%, rgba(57,38,155,0.35) 100%)',
+            }}
           />
-          <div className="relative grid items-center gap-6 lg:grid-cols-2">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-violet-200 ring-1 ring-white/15">
-                <Send className="h-3.5 w-3.5" aria-hidden="true" /> Newsletter
-              </p>
-              <h3 className="mt-3 text-2xl font-bold text-white sm:text-3xl">Stay updated on tech that matters</h3>
-              <p className="mt-2 text-sm text-gray-300">
-                Practical notes on our services, AI and industry work — about once a month, never spam.
+          <div className="relative grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-3">
+                <span className={T.iconBox}>
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h3 id="footer-newsletter-title" className="text-xl font-semibold text-white sm:text-2xl">
+                  Stay updated on tech that matters
+                </h3>
+              </div>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-300">
+                Practical notes on our services, AI and industry work. About once a month, never spam.
               </p>
             </div>
-            <div>
+
+            <div className="lg:col-span-6">
               <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row">
                 <label htmlFor="footer-newsletter-email" className="sr-only">
                   Email address
                 </label>
+                {/* Honeypot */}
                 <input
                   type="text"
                   value={website}
@@ -167,219 +296,230 @@ const Footer: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="min-h-[48px] flex-1 rounded-xl border border-white/15 bg-gray-950/60 px-4 py-3 text-white placeholder:text-gray-500 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-gray-950/60 px-4 text-sm text-white placeholder:text-gray-500 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
                   required
                 />
-                <motion.button
+                <button
                   type="submit"
                   disabled={busy}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-secondary-500 px-6 py-3 font-semibold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-secondary-500 px-6 text-sm font-semibold text-white shadow-lg shadow-primary-600/20 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${T.focus}`}
                 >
-                  <span>{busy ? 'Subscribing…' : 'Subscribe'}</span>
+                  {busy ? 'Subscribing…' : 'Subscribe'}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </motion.button>
+                </button>
               </form>
-              {status.type && (
-                <p
-                  role="status"
-                  className={`mt-3 inline-flex items-center gap-1.5 text-sm font-medium ${
-                    status.type === 'success' ? 'text-emerald-300' : 'text-red-300'
-                  }`}
-                >
-                  {status.type === 'success' ? (
-                    <CheckCircle className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                  )}
+              {status.type === 'error' && (
+                <p role="alert" className="mt-3 inline-flex items-center gap-1.5 text-sm text-red-300">
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {status.message}
                 </p>
               )}
             </div>
           </div>
-        </motion.div>
+        </motion.section>
 
-        {/* Main grid */}
-        <div className="grid grid-cols-2 gap-8 py-12 md:grid-cols-3 lg:grid-cols-6">
-          <motion.div {...fadeUp} className="col-span-2">
-            <Link to="/" className="inline-flex items-center" aria-label="SoSapient home">
+        {/* ============ 2. Brand + link columns ============ */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-4 lg:grid-cols-12 lg:gap-x-8">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-4 lg:col-span-3">
+            <Link
+              to="/"
+              className={`inline-flex rounded-md ${T.focus}`}
+              aria-label="SoSapient home"
+            >
               <img
                 src="https://ik.imagekit.io/sentyaztie/Dlogo.png?updatedAt=1749928182723"
-                className="w-44 brightness-0 invert"
+                className="h-auto w-40 brightness-0 invert"
                 alt="SoSapient logo"
-                width={176}
-                height={44}
+                width={160}
+                height={40}
               />
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-gray-400">
-              We&apos;re a team of passionate developers and designers creating innovative
-              digital solutions that help businesses thrive in the modern world.
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-gray-400">
+              A team of developers and designers building digital products that help businesses grow.
             </p>
-            <ul className="mt-6 space-y-3">
-              {contactRows.map((row) => (
-                <li key={row.label} className="flex items-start gap-3 text-sm">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-violet-300 ring-1 ring-white/10">
-                    <row.icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="pt-1">
-                    {'sub' in row && row.sub ? (
-                      <span className="mr-1.5 text-[11px] font-bold uppercase tracking-widest text-violet-300">
-                        {row.sub}:
-                      </span>
-                    ) : null}
-                    {row.href ? (
-                      <a href={row.href} className="transition-colors hover:text-white">
-                        {row.label}
-                      </a>
-                    ) : (
-                      <span className="text-gray-400">{row.label}</span>
-                    )}
-                  </span>
+            <ul className="mt-6 flex gap-2.5">
+              {socialLinks.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`SoSapient on ${social.label}`}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-gray-300 ring-1 ring-white/10 transition duration-200 hover:-translate-y-0.5 hover:bg-gradient-to-br hover:from-primary-500 hover:to-secondary-500 hover:text-white hover:shadow-lg hover:shadow-primary-600/30 ${T.focus}`}
+                  >
+                    <social.icon className="h-4 w-4" aria-hidden="true" />
+                  </a>
                 </li>
               ))}
             </ul>
-            <div className="mt-6 flex gap-2.5">
-              {socialLinks.map((social, i) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.06 }}
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.92 }}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-gray-300 ring-1 ring-white/10 transition-colors hover:bg-gradient-to-br hover:from-primary-500 hover:to-secondary-500 hover:text-white hover:shadow-lg hover:shadow-primary-600/30"
-                  aria-label={`SoSapient on ${social.label}`}
-                >
-                  <social.icon className="h-[18px] w-[18px]" />
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
-
-          {Object.entries(footerLinks).map(([title, links], ci) => (
-            <motion.nav
-              key={title}
-              aria-label={`Footer — ${title}`}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: ci * 0.07 }}
-            >
-              <h4 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-white">
-                <span className="h-px w-4 bg-gradient-to-r from-primary-400 to-secondary-400" aria-hidden="true" />
-                {title}
-              </h4>
-              <ul className="mt-4 space-y-1">
-                {links.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      to={link.path}
-                      className="group inline-flex items-center gap-0 py-1 text-sm text-gray-400 transition-all duration-200 hover:translate-x-0.5 hover:text-white"
-                    >
-                      <span className="h-px w-0 bg-primary-400 transition-all duration-200 group-hover:mr-1.5 group-hover:w-3" aria-hidden="true" />
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </motion.nav>
-          ))}
-        </div>
-
-        {/* Cities & Markets */}
-        <div className="mt-12 border-t border-white/10 pt-10 lg:pt-12">
-          <div className="grid grid-cols-2 gap-10 sm:gap-12 lg:gap-16">
-            <div className="col-span-2 lg:col-span-1">
-              <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-6">Cities</h4>
-              <div className="flex flex-wrap gap-3">
-                {['Ujjain (HQ)', 'Indore', 'Bhopal', 'Mumbai', 'Pune', 'Bengaluru', 'Delhi NCR', 'Hyderabad', 'Ahmedabad', 'Dubai'].map((city) => (
-                  <span key={city} className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">
-                    {city}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="col-span-2 lg:col-span-1">
-              <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-6">Markets we serve</h4>
-              <div className="flex flex-wrap gap-3">
-                {['India', 'UAE', 'United States', 'United Kingdom', 'Canada', 'Netherlands', 'Singapore', 'Hong Kong', 'Philippines'].map((market) => (
-                  <span key={market} className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">
-                    {market}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
+
+          {/* Link columns */}
+          {Object.entries(footerLinks).map(([title, links]) => {
+            const span =
+              title === 'Services'
+                ? 'col-span-2 md:col-span-2 lg:col-span-3'
+                : 'col-span-1 md:col-span-2 lg:col-span-2';
+            const id = `footer-${title.toLowerCase()}`;
+            return (
+              <nav key={title} aria-labelledby={id} className={span}>
+                <h4 id={id} className={T.heading}>
+                  {title}
+                </h4>
+                <ul className="mt-4 space-y-2.5">
+                  {links.map((link) => (
+                    <li key={link.name}>
+                      <Link
+                        to={link.path}
+                        className={`${T.link} ${T.focus} inline-flex items-center gap-1 rounded-sm ${
+                          link.cta ? 'pt-1 font-medium text-violet-300 hover:text-white' : ''
+                        }`}
+                      >
+                        {link.name}
+                        {link.cta && <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            );
+          })}
         </div>
 
-        {/* Find us on */}
-        <div className="mt-12 border-t border-white/10 pt-10 lg:pt-12">
-          <div className="flex items-center gap-6 flex-wrap">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Find us on</span>
-            {[
-              { name: 'Clutch', href: 'https://clutch.co/profile/sosapient' },
-              { name: 'The Manifest', href: 'https://themanifest.com/sosapient' },
-              { name: 'Sortlist', href: 'https://app.sortlist.com/sosapient' },
-              { name: 'TechBehemoths', href: 'https://techbehemoths.com/company/sosapient' },
-            ].map((platform) => (
-              <a
-                key={platform.name}
-                href={platform.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-sm font-medium text-gray-300 hover:text-white transition-colors"
-              >
-                {platform.name}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+        {/* ============ 3. Contact ============ */}
+        <section aria-label="Contact details" className={`${T.divider} py-10`}>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {contactGroups.map((group) => (
+              <div key={group.title} className="flex items-start gap-4">
+                <span className={T.iconBox}>
+                  <group.icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h4 className={T.heading}>{group.title}</h4>
+                  <ul className="mt-3 space-y-2">
+                    {group.items.map((item) => (
+                      <li key={item.value} className="text-sm leading-snug">
+                        <span className="block text-xs text-gray-500">{item.label}</span>
+                        {item.href ? (
+                          <a href={item.href} className={`${T.link} ${T.focus} break-words rounded-sm`}>
+                            {item.value}
+                          </a>
+                        ) : (
+                          <span className="text-gray-400">{item.value}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Bottom bar */}
-        <div className="mt-10 border-t border-white/10 pt-10 pb-8 lg:pt-12 sm:flex sm:items-center sm:justify-between">
-          <p className="text-xs text-gray-500">
+        {/* ============ 4. Presence ============ */}
+        <section aria-label="Where we work" className={`${T.divider} py-10`}>
+          <dl className="space-y-6">
+            {/* Cities */}
+            <div className="grid gap-3 sm:grid-cols-[11rem_1fr] sm:items-start sm:gap-6">
+              <dt className={`${T.heading} sm:pt-1.5`}>Cities:</dt>
+              <dd>
+                <ul className="flex flex-wrap gap-2">
+                  {cities.map((city) => (
+                    <li
+                      key={city.name}
+                      className={`${T.small} inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-gray-300`}
+                    >
+                      {city.path ? (
+                        <Link
+                          to={city.path}
+                          className={`rounded-sm transition-colors hover:text-white ${T.focus}`}
+                        >
+                          {city.name}
+                        </Link>
+                      ) : (
+                        city.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+
+            {/* Markets */}
+            <div className="grid gap-3 sm:grid-cols-[11rem_1fr] sm:items-start sm:gap-6">
+              <dt className={`${T.heading} sm:pt-1.5`}>Markets we serve:</dt>
+              <dd>
+                <ul className="flex flex-wrap gap-2">
+                  {markets.map((market) => (
+                    <Chip key={market}>{market}</Chip>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+
+            {/* Find us on: different style (link buttons, not chips) */}
+            <div className="grid gap-3 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6">
+              <dt className={T.heading}>Find us on:</dt>
+              <dd>
+                <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                  {directories.map((d) => (
+                    <li key={d.name}>
+                      <a
+                        href={d.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group inline-flex items-center gap-1.5 rounded-sm border-b border-primary-400/40 pb-0.5 text-sm font-medium text-violet-200 transition-colors hover:border-white hover:text-white ${T.focus}`}
+                      >
+                        {d.name}
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* ============ 5. Bottom bar ============ */}
+        <div
+          className={`${T.divider} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between`}
+        >
+          <p className={`${T.small} text-gray-500`}>
             © {new Date().getFullYear()} SoSapient. All rights reserved. Crafted in Ujjain, India.
           </p>
-          <div className="flex items-center gap-6 mt-4 sm:mt-0 flex-wrap">
-            <Link to="/contact" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
-              Contact
-            </Link>
-            <Link to="/careers" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
-              Careers
-            </Link>
-            <Link to="/privacy" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
-              Privacy Policy
-            </Link>
-            <Link to="/terms" className="text-xs font-semibold text-gray-400 transition-colors hover:text-white">
-              Terms
-            </Link>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {legalLinks.map((l) => (
+              <Link
+                key={l.name}
+                to={l.path}
+                className={`${T.small} ${T.focus} rounded-sm text-gray-400 transition-colors hover:text-white`}
+              >
+                {l.name}
+              </Link>
+            ))}
             <button
               type="button"
-              onClick={() => {
-                try {
-                  localStorage.removeItem('sosapient_consent');
-                } catch {
-                  /* ignore */
-                }
-                window.location.reload();
-              }}
-              className="text-xs font-semibold text-gray-400 transition-colors hover:text-white"
+              onClick={resetCookieConsent}
+              className={`${T.small} ${T.focus} rounded-sm text-gray-400 transition-colors hover:text-white`}
             >
               Cookie settings
             </button>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-gray-300 ring-1 ring-white/10 transition hover:bg-gradient-to-br hover:from-primary-500 hover:to-secondary-500 hover:text-white"
+              className={`group inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-gray-300 ring-1 ring-white/10 transition hover:bg-gradient-to-br hover:from-primary-500 hover:to-secondary-500 hover:text-white ${T.focus}`}
               aria-label="Back to top"
             >
-              <ArrowUp className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+              <ArrowUp
+                className="h-4 w-4 transition-transform group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>

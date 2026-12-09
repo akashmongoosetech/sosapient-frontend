@@ -10,11 +10,9 @@ import {
   RefreshCw,
   Pencil
 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
+import { loadPdfLibs, loadXlsx } from '../utils/exportLibs';
 import { ContactViewModal } from './admin/ContactViewModal';
 import {
   ContentCard, PageHeader, SecondaryButton, IconButton, AdminInput, AdminSelect,
@@ -167,8 +165,10 @@ const ContactTable: React.FC = () => {
     setIsStatusModalOpen(true);
   };
 
-  // Enhanced PDF Export
-  const handleExportPDF = () => {
+  // Enhanced PDF Export (jsPDF loaded on demand — keeps it out of the
+  // initial page-load bundle)
+  const handleExportPDF = async () => {
+    const { jsPDF, autoTable } = await loadPdfLibs();
     const doc = new jsPDF();
 
     // Add title
@@ -208,8 +208,9 @@ const ContactTable: React.FC = () => {
     doc.save('contact_submissions.pdf');
   };
 
-  // Excel Export
-  const handleExportExcel = () => {
+  // Excel Export (xlsx loaded on demand)
+  const handleExportExcel = async () => {
+    const XLSX = await loadXlsx();
     // Prepare data for Excel
     const data = filteredSubmissions.map(sub => ({
       Name: sub.name,

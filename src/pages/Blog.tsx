@@ -248,12 +248,12 @@ const Blog: React.FC = () => {
         <meta property="og:description" content="Explore SoSapient insights on web development, AI/ML, cybersecurity and business growth — practical guides and updates from our team." />
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content="SoSapient" />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta property="og:image:alt" content="SoSapient — Blog" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Blog | SoSapient" />
         <meta name="twitter:description" content="Explore SoSapient insights on web development, AI/ML, cybersecurity and business growth — practical guides and updates from our team." />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:image:alt" content="SoSapient — Blog" />
         <script type="application/ld+json">
           {JSON.stringify({

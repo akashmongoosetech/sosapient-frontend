@@ -1,6 +1,32 @@
 import React from 'react';
+import { CITY_PAGES } from '../../data/cityPages';
 
 const SITE_URL = 'https://sosapient.in';
+
+/**
+ * Canonical facts — keep in sync with public/llms.txt and the Contact page.
+ * Ujjain is the head office (HQ) — the only office. Every other city listed
+ * in areaServed (Indore, Bhopal, the 28 template cities, Dubai) is a service
+ * area: clients are served there, but no office exists outside Ujjain.
+ * Never add addresses, ratings or reviews that are not publicly true.
+ */
+const HQ_ADDRESS = {
+  '@type': 'PostalAddress',
+  streetAddress: 'Anand Nagar, Vasant Vihar',
+  addressLocality: 'Ujjain',
+  addressRegion: 'Madhya Pradesh',
+  postalCode: '456010',
+  addressCountry: 'IN'
+};
+
+const SUPPORT_PHONE = '+91-9685533878';
+
+// GEO: every service area from src/data/cityPages.ts (28 template cities),
+// plus the two bespoke pages. Dubai is outside India, so the country suffix
+// is added only for Indian addresses.
+const CITY_AREA_SERVED: string[] = CITY_PAGES.map((c) =>
+  `${c.name}, ${c.region}${c.region === 'United Arab Emirates' ? '' : ', India'}`
+);
 
 const ORGANIZATION = {
   '@context': 'https://schema.org',
@@ -9,19 +35,37 @@ const ORGANIZATION = {
   name: 'SoSapient',
   url: SITE_URL,
   logo: `${SITE_URL}/logo/Dlogo.png`,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Ujjain',
-    addressRegion: 'Madhya Pradesh',
-    addressCountry: 'IN'
-  },
-  areaServed: ['Ujjain, Madhya Pradesh, India', 'Worldwide'],
+  // Head-office address is the canonical Organization address.
+  address: HQ_ADDRESS,
+  areaServed: [
+    'Ujjain, Madhya Pradesh, India',
+    'Indore, Madhya Pradesh, India',
+    ...CITY_AREA_SERVED,
+    'Madhya Pradesh, India',
+    'India',
+    'Worldwide'
+  ],
   sameAs: [
     'https://www.facebook.com/profile.php?id=61553017931533',
     'https://x.com/SoSapient_tech',
     'https://www.linkedin.com/company/100043699/',
     'https://www.instagram.com/sosapient/'
   ]
+};
+
+// Real, verified physical office → LocalBusiness requirements are met.
+// (No Indore node: Indore is a service area, not an office.)
+const UJJAIN_OFFICE = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${SITE_URL}/#office-ujjain`,
+  name: 'SoSapient — Ujjain Office (HQ)',
+  description: 'Head office of SoSapient, an IT and AI solutions company in Ujjain, Madhya Pradesh, India.',
+  url: SITE_URL,
+  telephone: SUPPORT_PHONE,
+  address: HQ_ADDRESS,
+  parentOrganization: { '@id': `${SITE_URL}/#organization` },
+  areaServed: ['Ujjain, Madhya Pradesh, India', 'Madhya Pradesh, India', 'India']
 };
 
 const WEBSITE = {
@@ -58,6 +102,13 @@ const SEOSchema: React.FC<SEOSchemaProps> = ({
   scripts.push(
     <script key="organization" type="application/ld+json">
       {JSON.stringify(ORGANIZATION)}
+    </script>
+  );
+
+  // Real head-office LocalBusiness node
+  scripts.push(
+    <script key="office-ujjain" type="application/ld+json">
+      {JSON.stringify(UJJAIN_OFFICE)}
     </script>
   );
 

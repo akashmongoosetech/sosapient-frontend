@@ -33,6 +33,34 @@ interface ContactFormData {
   website?: string;
 }
 
+/**
+ * The four FAQs shown in the FAQ section below. Single source of truth:
+ * the visible cards and the FAQPage JSON-LD in <Helmet> are both built
+ * from this array, so the schema can never drift from the page content.
+ */
+const CONTACT_FAQS: { question: string; answer: string }[] = [
+  {
+    question: 'How long does a typical project take?',
+    answer:
+      "Project timelines vary depending on complexity and scope. Simple websites typically take 4-6 weeks, while complex applications can take 3-6 months. We'll provide a detailed timeline during our initial consultation.",
+  },
+  {
+    question: "What's included in your development services?",
+    answer:
+      'Our services include project planning, UI/UX design, development, testing, deployment, and post-launch support. We also provide documentation and training for your team.',
+  },
+  {
+    question: 'Do you work with startups and small businesses?',
+    answer:
+      "Absolutely! We work with businesses of all sizes, from startups to enterprise companies. We offer flexible engagement models to fit different budgets and requirements.",
+  },
+  {
+    question: 'What technologies do you specialize in?',
+    answer:
+      "We specialize in modern web technologies including React, Node.js, TypeScript, Python, and cloud platforms like AWS and Azure. We choose the best technology stack for each project's specific needs.",
+  },
+];
+
 const Contact: React.FC = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -148,29 +176,40 @@ const Contact: React.FC = () => {
     <>
     <Helmet>
         <title>Contact Us | Web Development & AI Solutions | SoSapient</title>
-        <meta name="description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide." />
+        <meta name="description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Head office in Ujjain, India; clients in Indore and worldwide." />
 
         <meta name="robots" content="index, follow" />
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Contact Us | SoSapient" />
-        <meta property="og:description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide." />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Head office in Ujjain, India; clients in Indore and worldwide." />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta property="og:image:alt" content="SoSapient — Contact Us" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Contact Us | SoSapient" />
-        <meta name="twitter:description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide." />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:description" content="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Head office in Ujjain, India; clients in Indore and worldwide." />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:image:alt" content="SoSapient — Contact Us" />
         <meta property="og:url" content="https://sosapient.in/contact" />
         <meta property="og:site_name" content="SoSapient" />
         <link rel="canonical" href="https://sosapient.in/contact" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: CONTACT_FAQS.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          })}
+        </script>
       </Helmet>
       <SEOSchema
         pageType="contact"
         pageUrl="https://sosapient.in/contact"
         pageTitle="Contact Us | Web Development & AI Solutions | SoSapient"
-        pageDescription="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Based in Ujjain, India, working worldwide."
+        pageDescription="Start your project with SoSapient — web development, AI automation, CRM/ERP and digital marketing. Head office in Ujjain, India; clients in Indore and worldwide."
         breadcrumbItems={[
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
           { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://sosapient.in/contact' }
@@ -192,7 +231,7 @@ const Contact: React.FC = () => {
         description="Ready to start your next project? We'd love to hear from you. Send us a message and we'll respond as soon as possible."
         primaryCta={{ label: 'Send a Message', href: '#contact-form' }}
         secondaryCta={{ label: 'Our Location', href: '#location' }}
-        trust={['Replies Within 24 Hours', 'Ujjain, India · Worldwide', 'No Spam, Ever']}
+        trust={['Replies Within 24 Hours', 'Ujjain HQ · Clients Worldwide', 'No Spam, Ever']}
         breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Contact' }]}
         hero={{
           headline: 'Get In Touch',
@@ -208,7 +247,7 @@ const Contact: React.FC = () => {
             ],
             floats: [
               { title: 'Message Received', subtitle: 'we reply within 24 hours', icon: 'Send' },
-              { title: 'Ujjain, India', subtitle: 'working worldwide', icon: 'MapPin' },
+              { title: 'Ujjain (HQ)', subtitle: 'office in India', icon: 'MapPin' },
             ],
           },
         }}
@@ -595,24 +634,7 @@ const Contact: React.FC = () => {
           </motion.div>
 
           <div className="space-y-6">
-            {[
-              {
-                question: "How long does a typical project take?",
-                answer: "Project timelines vary depending on complexity and scope. Simple websites typically take 4-6 weeks, while complex applications can take 3-6 months. We'll provide a detailed timeline during our initial consultation."
-              },
-              {
-                question: "What's included in your development services?",
-                answer: "Our services include project planning, UI/UX design, development, testing, deployment, and post-launch support. We also provide documentation and training for your team."
-              },
-              {
-                question: "Do you work with startups and small businesses?",
-                answer: "Absolutely! We work with businesses of all sizes, from startups to enterprise companies. We offer flexible engagement models to fit different budgets and requirements."
-              },
-              {
-                question: "What technologies do you specialize in?",
-                answer: "We specialize in modern web technologies including React, Node.js, TypeScript, Python, and cloud platforms like AWS and Azure. We choose the best technology stack for each project's specific needs."
-              }
-            ].map((faq, index) => (
+            {CONTACT_FAQS.map((faq, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}

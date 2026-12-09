@@ -32,10 +32,19 @@ export function absoluteUrl(url: string | undefined): string {
   return '';
 }
 
-// Canonical URLs must be absolute http(s); fall back to the site default.
+// Canonical URLs must be absolute http(s) AND on this site's own host;
+// anything else (CMS typos have put image URLs here) falls back to the
+// page's own URL — a canonical pointing at another domain would tell
+// search engines to index that URL instead of this page.
 export function canonicalUrl(url: string | undefined, fallback: string): string {
   const v = String(url || '').trim();
-  if (/^https?:\/\//i.test(v)) return v;
+  if (/^https?:\/\//i.test(v)) {
+    try {
+      if (new URL(v).host.toLowerCase() === new URL(siteUrl()).host.toLowerCase()) return v;
+    } catch {
+      /* malformed URL — use the fallback */
+    }
+  }
   return fallback;
 }
 

@@ -1081,7 +1081,7 @@ export const SERVICES: Service[] = [
       'Technical issues fixed at the source',
       'Content that answers customer questions',
       'Visibility in AI-generated answers',
-      'Local presence for Ujjain and region',
+      'Local presence in Ujjain, Indore and across Madhya Pradesh',
       'Clear monthly reporting in plain language',
       'Conversion improvements alongside traffic',
     ],

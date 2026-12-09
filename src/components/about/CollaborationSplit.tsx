@@ -42,7 +42,7 @@ const CollaborationSplit: React.FC = () => (
             backend developers, software architects, and experts in web and app development.
           </p>
           <p className="mt-3 leading-relaxed text-gray-600 dark:text-gray-300">
-            At Sosapient, we take our role as a technical partner seriously, striving to help our
+            At SoSapient, we take our role as a technical partner seriously, striving to help our
             clients find the perfect technological solutions. Unlike traditional agencies, we work
             directly with you every step of the way to ensure success.
           </p>

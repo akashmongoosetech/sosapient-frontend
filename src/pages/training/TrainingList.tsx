@@ -138,19 +138,39 @@ const TrainingList: React.FC<TrainingListProps> = () => {
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://sosapient.in/training" />
         <meta property="og:site_name" content="SoSapient" />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Training Programs | SoSapient" />
         <meta
           name="twitter:description"
           content="Explore professional training programs in web development, AI, design, and more. Build job-ready skills with expert-led courses."
         />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         />
         <link rel="canonical" href="https://sosapient.in/training" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Training Programs | SoSapient',
+            description:
+              'Explore professional training programs in web development, AI, design, and more. Build job-ready skills with expert-led courses.',
+            url: 'https://sosapient.in/training'
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
+              { '@type': 'ListItem', position: 2, name: 'Training', item: 'https://sosapient.in/training' }
+            ]
+          })}
+        </script>
       </Helmet>
 
       <div className="bg-white dark:bg-gray-900">

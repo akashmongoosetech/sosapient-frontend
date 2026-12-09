@@ -101,10 +101,11 @@ const HeroSection: React.FC = () => {
                 }}
               >
                 <img
-                  src="./service/changes.png"
+                  src="/service/changes.webp"
                   className="w-full rounded-2xl shadow-xl"
                   alt="Illustration of digital transformation services for business growth"
                   loading="lazy"
+                  decoding="async"
                 />
               </motion.div>
             </div>

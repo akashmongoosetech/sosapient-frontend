@@ -61,18 +61,20 @@ const ServiceSection: React.FC = () => {
                 <div className="relative">
                   <div className="relative z-10">
                     <img
-                      src="./service/car3.png"
+                      src="/service/car3.webp"
                       className="w-full rounded-2xl shadow-xl"
                       alt="IT solutions team delivering managed software services"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <div className="absolute -bottom-6 -right-6 z-20">
                     <img
-                      src="./service/car22.png"
+                      src="/service/car22.webp"
                       className="w-64 rounded-2xl shadow-xl"
                       alt="Support engineer reviewing client software requirements"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 </div>

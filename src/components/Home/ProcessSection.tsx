@@ -17,7 +17,7 @@ const steps = [
   {
     icon: Search,
     title: 'Discover Workshop',
-    image: '/home/process1.png',
+    image: '/home/process1.webp',
     description:
       'We dig into your goals, users and constraints with stakeholders — so scope, success metrics and roadmap are agreed before anything is built.',
     color: 'from-blue-500 to-blue-600',
@@ -25,7 +25,7 @@ const steps = [
   {
     icon: ClipboardList,
     title: 'Planning',
-    image: '/home/process2.png',
+    image: '/home/process2.webp',
     description:
       'Timelines, architecture, tech choices and test strategy are documented and approved — no assumptions, no surprises mid-project.',
     color: 'from-purple-500 to-purple-600',
@@ -33,7 +33,7 @@ const steps = [
   {
     icon: Palette,
     title: 'Design',
-    image: '/home/process3.png',
+    image: '/home/process3.webp',
     description:
       'Wireframes become clickable prototypes and a reusable design system — validated with you before a line of production code.',
     color: 'from-pink-500 to-pink-600',
@@ -41,7 +41,7 @@ const steps = [
   {
     icon: Code2,
     title: 'Development',
-    image: '/home/process4.png',
+    image: '/home/process4.webp',
     description:
       'Agile sprints with demos every cycle: clean, scalable code across frontend, backend and integrations, with your feedback in each milestone.',
     color: 'from-green-500 to-green-600',
@@ -49,7 +49,7 @@ const steps = [
   {
     icon: TestTube2,
     title: 'Testing',
-    image: '/home/process5.png',
+    image: '/home/process5.webp',
     description:
       'Manual and automated testing every sprint — functional, regression, performance and security — so releases are genuinely ready.',
     color: 'from-yellow-500 to-yellow-600',
@@ -57,7 +57,7 @@ const steps = [
   {
     icon: Rocket,
     title: 'Deployment',
-    image: '/home/process6.png',
+    image: '/home/process6.webp',
     description:
       'Zero-downtime releases through CI/CD pipelines, with monitoring from minute one and rollback plans behind every launch.',
     color: 'from-indigo-500 to-indigo-600',
@@ -65,7 +65,7 @@ const steps = [
   {
     icon: Settings,
     title: 'Maintenance',
-    image: '/home/process6.png',
+    image: '/home/process6.webp',
     description:
       'Security updates, backups, performance tuning and continuous improvement — your product keeps getting better after launch.',
     color: 'from-red-500 to-red-600',

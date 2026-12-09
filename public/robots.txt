@@ -1,3 +1,8 @@
+# SoSapient robots.txt
+# Policy: allow search / AI-answer crawlers, block AI training crawlers.
+# Sitemap is generated at build time by scripts/generate-sitemap.mjs.
+
+# ---------- Default: all crawlers ----------
 User-agent: *
 Allow: /
 Allow: /about
@@ -5,12 +10,13 @@ Allow: /services
 Allow: /industries
 Allow: /blog
 Allow: /case-studies
+Allow: /training
 Allow: /careers
 Allow: /contact
-Disallow: /portfolio
 Allow: /privacy
 Allow: /terms
 Allow: /cookies
+Disallow: /portfolio
 Disallow: /admin
 Disallow: /api/
 Disallow: /login
@@ -18,7 +24,9 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+Disallow: /training/payment
 
+# ---------- AI search / answer crawlers (ALLOWED) ----------
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin
@@ -28,6 +36,8 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
 
 User-agent: PerplexityBot
 Allow: /
@@ -38,6 +48,8 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
 
 User-agent: Perplexity-User
 Allow: /
@@ -48,6 +60,8 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
 
 User-agent: ChatGPT-User
 Allow: /
@@ -58,5 +72,79 @@ Disallow: /signup
 Disallow: /thank-you
 Disallow: /profile
 Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /thank-you
+Disallow: /profile
+Disallow: /verify/
+Disallow: /training/payment
+Disallow: /portfolio
+
+# ---------- AI TRAINING crawlers (BLOCKED) ----------
+# These models train on crawled content; they are not search crawlers.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-Total-Crawl
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+# ---------- Crawl budget hygiene ----------
+# Known non-content paths are already disallowed per-group above.
+Crawl-delay: 1
 
 Sitemap: https://sosapient.in/sitemap.xml

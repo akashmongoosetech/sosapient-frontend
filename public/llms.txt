@@ -6,12 +6,19 @@
 ## Company
 Name: SoSapient
 Website: https://sosapient.in/
-Location: Ujjain, Madhya Pradesh, India
+Head Office (HQ): Ujjain, Madhya Pradesh, India (the only office)
+Service Areas: 30 cities across India (including Ujjain, Indore, Bhopal, Mumbai, Bengaluru, Delhi NCR and Dubai) — served remotely from the Ujjain head office, plus clients worldwide
 Industry: Information Technology and Software Development
 Description: SoSapient is an AI-powered software development and business automation company helping startups, businesses and organizations build modern digital solutions.
-Founded: 2024
+Founded: 2022
 Contact Email: admin@sosapient.in
-Contact Phone: +91-9685533878
+HR Email: hrd@sosapient.in
+Contact Phone (Support): +91-9685533878
+Contact Phone (HR): +91-8815596247
+
+## Offices
+Ujjain (HQ) — Anand Nagar, Vasant Vihar, Ujjain (M.P.) 456010, India
+Note: Ujjain is the only office. Indore and Bhopal are service areas — SoSapient works with clients in both cities but has no office there.
 
 ## Social Profiles
 Facebook: https://www.facebook.com/profile.php?id=61553017931533
@@ -67,8 +74,56 @@ Custom Enterprise Web Apps — https://sosapient.in/industries/custom-enterprise
 API Integration & Performance — https://sosapient.in/industries/api-integration-performance-optimization
 Business Process Automation — https://sosapient.in/industries/business-process-automation
 
+## Local Landing Pages
+IT Company in Indore — https://sosapient.in/it-company-indore
+AI Company in Indore — https://sosapient.in/ai-company-indore
+Software Development in Indore — https://sosapient.in/software-development-indore
+AI Automation in Indore — https://sosapient.in/ai-automation-indore
+IT Company in Ujjain — https://sosapient.in/it-company-ujjain
+AI Company in Ujjain — https://sosapient.in/ai-company-ujjain
+Software Development in Ujjain — https://sosapient.in/software-development-ujjain
+IT Services in Bhopal — https://sosapient.in/it-company-bhopal
+AI Services in Bhopal — https://sosapient.in/ai-company-bhopal
+Note: Only the Ujjain pages describe the head office; Indore and Bhopal pages describe service areas (no office in either city).
+
+## City Landing Pages
+Note: All city pages below describe service areas served remotely from the Ujjain head office — SoSapient has no office in any of these cities except Ujjain (HQ). Each page covers local industries, services, process and FAQs for that city.
+Software Company in Ujjain (HQ) — https://sosapient.in/software-company-in-ujjain
+Software Company in Indore — https://sosapient.in/software-company-in-indore
+Software Company in Bhopal — https://sosapient.in/software-company-in-bhopal
+Software Company in Mumbai — https://sosapient.in/software-company-in-mumbai
+Software Company in Pune — https://sosapient.in/software-company-in-pune
+Software Company in Bengaluru — https://sosapient.in/software-company-in-bengaluru
+Software Company in Delhi NCR — https://sosapient.in/software-company-in-delhi-ncr
+Software Company in Hyderabad — https://sosapient.in/software-company-in-hyderabad
+Software Company in Ahmedabad — https://sosapient.in/software-company-in-ahmedabad
+Software Company in Dubai — https://sosapient.in/software-company-in-dubai
+Software Company in Kolkata — https://sosapient.in/software-company-in-kolkata
+Software Company in Chennai — https://sosapient.in/software-company-in-chennai
+Software Company in Surat — https://sosapient.in/software-company-in-surat
+Software Company in Jaipur — https://sosapient.in/software-company-in-jaipur
+Software Company in Lucknow — https://sosapient.in/software-company-in-lucknow
+Software Company in Coimbatore — https://sosapient.in/software-company-in-coimbatore
+Software Company in Nagpur — https://sosapient.in/software-company-in-nagpur
+Software Company in Visakhapatnam — https://sosapient.in/software-company-in-visakhapatnam
+Software Company in Vadodara — https://sosapient.in/software-company-in-vadodara
+Software Company in Kochi — https://sosapient.in/software-company-in-kochi
+Software Company in Chandigarh — https://sosapient.in/software-company-in-chandigarh
+Software Company in Ludhiana — https://sosapient.in/software-company-in-ludhiana
+Software Company in Nashik — https://sosapient.in/software-company-in-nashik
+Software Company in Rajkot — https://sosapient.in/software-company-in-rajkot
+Software Company in Bhubaneswar — https://sosapient.in/software-company-in-bhubaneswar
+Software Company in Thiruvananthapuram — https://sosapient.in/software-company-in-thiruvananthapuram
+Software Company in Patna — https://sosapient.in/software-company-in-patna
+Software Company in Raipur — https://sosapient.in/software-company-in-raipur
+Software Company in Kanpur — https://sosapient.in/software-company-in-kanpur
+Software Company in Ranchi — https://sosapient.in/software-company-in-ranchi
+
 ## Sitemap
 Sitemap: https://sosapient.in/sitemap.xml
+
+## Feeds
+RSS Feed (newest blog posts): https://sosapient.in/feed.xml
 
 ## Robots
 Robots: https://sosapient.in/robots.txt
@@ -76,4 +131,4 @@ Robots: https://sosapient.in/robots.txt
 ## Notes
 - This is an experimental discoverability aid, not a ranking requirement.
 - All referenced URLs are real and publicly accessible as of the date below.
-- Last updated: 2026-12-01
+- Last updated: 2026-12-09

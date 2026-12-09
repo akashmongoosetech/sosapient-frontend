@@ -37,7 +37,7 @@ const AboutIntro: React.FC = () => {
                   </span>
                 </>
               }
-              sub="SoSapient is a software company crafting custom websites, MERN stack applications, AI automation and CRM/ERP solutions — practical technology, delivered with senior-level care, for clients far beyond our hometown."
+              sub="SoSapient is a software company crafting custom websites, MERN stack applications, AI automation and CRM/ERP solutions — practical technology, delivered with senior-level care, for clients far beyond our home cities."
             />
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -68,7 +68,7 @@ const AboutIntro: React.FC = () => {
             ))}
             <div className="col-span-2 flex items-center gap-2 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-300">
               <MapPin className="h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true" />
-              Based in Ujjain, Madhya Pradesh, India — collaborating with clients worldwide across time zones.
+              Head office in Ujjain, Madhya Pradesh, India — collaborating with clients in Indore and worldwide across time zones.
             </div>
           </div>
         </div>

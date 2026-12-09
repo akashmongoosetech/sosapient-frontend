@@ -20,7 +20,11 @@ export default defineConfig(({ mode }) => {
             vendor: ['react', 'react-dom', 'react-router-dom'],
             motion: ['framer-motion'],
             editor: ['@ckeditor/ckeditor5-build-classic', '@ckeditor/ckeditor5-react'],
-            docs: ['jspdf', 'jspdf-autotable', 'xlsx', 'qrcode', 'html-to-image'],
+            // NOTE: jspdf / jspdf-autotable / xlsx / qrcode / html-to-image are
+            // intentionally NOT in manualChunks — every consumer now loads them
+            // via dynamic import() (see src/utils/exportLibs.ts), so they are
+            // split into on-demand chunks instead of being modulepreload'ed on
+            // every route.
           },
         },
       },

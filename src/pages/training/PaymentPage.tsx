@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -331,6 +332,11 @@ const PaymentPage: React.FC = () => {
 
   return (
     <div className="bg-white dark:bg-gray-900 min-h-screen">
+      {/* Transactional checkout page — never indexable, never in the sitemap. */}
+      <Helmet>
+        <title>Payment | SoSapient Training</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <section className="py-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">

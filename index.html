@@ -14,30 +14,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" crossorigin="anonymous">
 
-    <!-- Primary SEO -->
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="description" content="SoSapient builds custom websites, MERN stack apps, AI chatbots and automation, CRM/ERP software, plus SEO and growth — from Ujjain, India worldwide.">
-    <link rel="canonical" href="https://sosapient.in/">
+    <!-- Syndication -->
+    <link rel="alternate" type="application/rss+xml" title="SoSapient Blog" href="/feed.xml">
 
-    <!-- Open Graph -->
-    <meta property="og:locale" content="en_US">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SoSapient">
-    <meta property="og:title" content="SoSapient - Full Stack Web Development & AI Solutions">
-    <meta property="og:description" content="Custom websites, MERN stack apps, AI chatbots & automation, CRM/ERP software, SEO and social media growth — from Ujjain, India to clients worldwide.">
-    <meta property="og:url" content="https://sosapient.in/">
-    <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png">
-    <meta property="og:image:alt" content="SoSapient — Web Development & AI Solutions">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:type" content="image/png">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SoSapient - Full Stack Web Development & AI Solutions">
-    <meta name="twitter:description" content="Custom websites, MERN stack apps, AI chatbots & automation, CRM/ERP software, SEO and social media growth.">
-    <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png">
-    <meta name="twitter:image:alt" content="SoSapient — Web Development & AI Solutions">
+    <!-- Per-page SEO (title, description, canonical, robots, Open Graph,
+         Twitter, JSON-LD) is rendered by react-helmet-async in src/pages/*
+         and written into dist/ by scripts/prerender.mjs. Nothing SEO-related
+         is declared statically here — a static description/canonical would
+         duplicate (and contradict) the per-page tags on every subpage. The
+         <title> above is only the pre-hydration fallback for routes that are
+         not prerendered (admin/login) and is overwritten by Helmet. -->
 
     <!-- Bing master search console -->
      <meta name="msvalidate.01" content="52EFFF00B7787206A07BF58C7142A55F" />

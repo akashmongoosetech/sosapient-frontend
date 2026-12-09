@@ -11,9 +11,7 @@ import {
   RefreshCw,
   Pencil
 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import { loadPdfLibs, loadXlsx } from '../utils/exportLibs';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
 import { CareerViewModal } from './admin/CareerViewModal';
@@ -195,7 +193,8 @@ const CareerTable: React.FC = () => {
     }
   };
 
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
+    const { jsPDF, autoTable } = await loadPdfLibs();
     const doc = new jsPDF();
 
     // Add title
@@ -234,7 +233,8 @@ const CareerTable: React.FC = () => {
     doc.save('career-applications.pdf');
   };
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
+    const XLSX = await loadXlsx();
     // Prepare data for Excel
     const data = filtered.map(app => ({
       Name: app.name,

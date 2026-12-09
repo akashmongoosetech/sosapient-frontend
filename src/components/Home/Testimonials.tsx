@@ -29,7 +29,7 @@ const Testimonials: React.FC = () => {
         >
           <Quote className="mx-auto h-8 w-8 text-primary-400" aria-hidden="true" />
           <blockquote className="mt-4 text-lg leading-relaxed text-gray-800 dark:text-gray-100 sm:text-xl">
-            “Sosapient did an outstanding job developing my clinic website. It is professional,
+            “SoSapient did an outstanding job developing my clinic website. It is professional,
             user-friendly and highly responsive — the appointment booking system works seamlessly
             and has genuinely improved patient engagement.”
           </blockquote>

@@ -29,11 +29,11 @@ const Industries: React.FC = () => {
         <meta property="og:description" content={seoDescription} />
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content="SoSapient" />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seoTitle} />
         <meta name="twitter:description" content={seoDescription} />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

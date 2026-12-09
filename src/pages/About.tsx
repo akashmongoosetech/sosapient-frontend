@@ -22,7 +22,7 @@ const About: React.FC = () => {
         <title>About SoSapient | Web Development & AI Company</title>
         <meta
           name="description"
-          content="SoSapient is a software company in Ujjain, India building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
+          content="SoSapient is a software company with its head office in Ujjain, India, building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
         />
         <link rel="canonical" href="https://sosapient.in/about" />
         <meta property="og:locale" content="en_US" />
@@ -30,15 +30,15 @@ const About: React.FC = () => {
         <meta property="og:title" content="About SoSapient | Web Development & AI Company" />
         <meta
           property="og:description"
-          content="SoSapient is a software company in Ujjain, India building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
+          content="SoSapient is a software company with its head office in Ujjain, India, building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
         />
         <meta property="og:url" content="https://sosapient.in/about" />
         <meta property="og:site_name" content="SoSapient" />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About SoSapient | Web Development & AI Company" />
-        <meta name="twitter:description" content="SoSapient is a software company in Ujjain, India building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide." />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:description" content="SoSapient is a software company with its head office in Ujjain, India, building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide." />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
@@ -48,7 +48,7 @@ const About: React.FC = () => {
         pageType="about"
         pageUrl={`${siteUrl()}/about`}
         pageTitle="About SoSapient | Web Development & AI Company"
-        pageDescription="SoSapient is a software company in Ujjain, India building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
+        pageDescription="SoSapient is a software company with its head office in Ujjain, India, building custom websites, MERN stack apps, AI automation and CRM/ERP solutions for clients worldwide."
         breadcrumbItems={[
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
           { '@type': 'ListItem', position: 2, name: 'About', item: `${siteUrl()}/about` }
@@ -64,7 +64,7 @@ const About: React.FC = () => {
             <>
               About{' '}
               <span className="bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">
-                Sosapient
+                SoSapient
               </span>
             </>
           }
@@ -74,7 +74,7 @@ const About: React.FC = () => {
           trust={['50+ Projects Delivered', '20+ Happy Clients', '98% Client Satisfaction']}
           breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'About' }]}
           hero={{
-            headline: 'About Sosapient',
+            headline: 'About SoSapient',
             description: '',
             trust: [],
             visual: {
@@ -87,7 +87,7 @@ const About: React.FC = () => {
                 { label: 'Growth', value: 'Yours', sub: 'outcomes over output' },
               ],
               floats: [
-                { title: 'Mission-Driven Team', subtitle: 'Ujjain · working worldwide', icon: 'Users' },
+                { title: 'Mission-Driven Team', subtitle: 'Ujjain HQ · working worldwide', icon: 'Users' },
                 { title: 'AI-First Mindset', subtitle: 'in every engagement', icon: 'Brain' },
               ],
             },

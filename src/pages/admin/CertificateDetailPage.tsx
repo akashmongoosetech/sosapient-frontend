@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Pencil, Trash2, ArrowLeft, Link2, Ban, CheckCircle, FileDown, Image as ImageIcon } from 'lucide-react';
-import QRCode from 'qrcode';
 import { authFetch } from '../../utils/api';
 import {
   ContentCard, PageHeader, SecondaryButton, DangerButton,
@@ -50,7 +49,12 @@ const CertificateDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (!doc) return;
-    QRCode.toDataURL(verificationUrl(doc.verificationSlug, doc.certificateId), { width: 220, margin: 1 })
+    // qrcode is loaded on demand so the admin detail route doesn't pull the
+    // docs chunk into the initial graph.
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(verificationUrl(doc.verificationSlug, doc.certificateId), { width: 220, margin: 1 }),
+      )
       .then(setQr)
       .catch(() => setQr(''));
   }, [doc]);

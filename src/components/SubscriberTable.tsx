@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Mail, Calendar, Trash2, FileText, Table as TableIcon, Search, RefreshCw } from 'lucide-react';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import { loadPdfLibs, loadXlsx } from '../utils/exportLibs';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authFetch } from '../utils/api';
 import {
@@ -87,7 +85,8 @@ const SubscriberTable: React.FC = () => {
     }
   };
 
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
+    const { jsPDF, autoTable } = await loadPdfLibs();
     const doc = new jsPDF();
 
     // Add title
@@ -123,7 +122,8 @@ const SubscriberTable: React.FC = () => {
     doc.save('subscribers.pdf');
   };
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
+    const XLSX = await loadXlsx();
     // Prepare data for Excel
     const data = filtered.map(sub => ({
       Email: sub.email,

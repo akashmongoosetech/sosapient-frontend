@@ -8,7 +8,12 @@
 #   VITE_GA_MEASUREMENT_ID=G-45Y111F07G
 
 [build]
-  command = "npm run build"
+  # 1) regenerate sitemap.xml from the live public APIs (blogs, case studies,
+  #    jobs, trainings + service/industry slugs) so dynamic content is included
+  # 1b) regenerate feed.xml (RSS 2.0) from the same published-blog API data
+  # 2) build the SPA
+  # 3) prerender public routes into static HTML so crawlers get real content
+  command = "npm run sitemap && npm run rss && npm run build"
   publish = "dist/"
 
 [build.environment]

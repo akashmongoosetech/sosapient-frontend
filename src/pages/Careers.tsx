@@ -21,6 +21,42 @@ import {
   CheckCircle
 } from 'lucide-react';
 
+/**
+ * FAQ section shown above the bottom CTA. Single source of truth: the
+ * visible cards and the FAQPage JSON-LD in <Helmet> are both built from
+ * this array. Every answer mirrors facts already stated elsewhere on this
+ * page (application form behaviour, benefits list, job-card fields) or a
+ * published contact channel — do not add claims here that the page does
+ * not make.
+ */
+const CAREERS_FAQS: { question: string; answer: string }[] = [
+  {
+    question: 'How do I apply for a role at SoSapient?',
+    answer:
+      'Pick any role in the Current Openings section and click Apply Now. The application form opens with the role pre-selected — fill in your details, attach your resume and submit. The same form is used for every listed position.',
+  },
+  {
+    question: 'What resume formats can I upload?',
+    answer:
+      'The application form accepts PDF, Microsoft Word (.doc) and Word documents (.docx). Files of any other type are rejected before submission.',
+  },
+  {
+    question: 'How do I see which roles are currently open?',
+    answer:
+      'The Current Openings section on this page lists every active role with its department, employment type and posting date. If nothing is open right now, the section says so — check back later for new listings.',
+  },
+  {
+    question: 'What benefits does SoSapient offer?',
+    answer:
+      'Health, dental and vision insurance for you and your family; flexible working hours with remote-work options and time off; up-to-date equipment and development tools; and a professional development budget covering conferences and career growth.',
+  },
+  {
+    question: 'Who can I contact about careers?',
+    answer:
+      'Email hrd@sosapient.in with your resume and the role you are interested in. Our HR team reviews every application.',
+  },
+];
+
 const Careers: React.FC = () => {
   const navigate = useNavigate();
   const [selectedJob] = useState<any>(null);
@@ -250,31 +286,43 @@ const Careers: React.FC = () => {
     <>
     <Helmet>
         <title>Careers at SoSapient | Join Our Team in Ujjain, India</title>
-        <meta name="description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India." />
+        <meta name="description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company headquartered in Ujjain, India." />
 
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Careers at SoSapient" />
-        <meta property="og:description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India." />
+        <meta property="og:description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company headquartered in Ujjain, India." />
         <meta property="og:url" content="https://sosapient.in/careers" />
         <meta property="og:site_name" content="SoSapient" />
-        <meta property="og:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta property="og:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta property="og:image:alt" content="SoSapient — Careers" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Careers at SoSapient" />
-        <meta name="twitter:description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India." />
-        <meta name="twitter:image" content="https://sosapient.in/logo/Dlogo.png" />
+        <meta name="twitter:description" content="Join SoSapient — explore open roles in web development, AI and design with a growing software company headquartered in Ujjain, India." />
+        <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:image:alt" content="SoSapient — Careers" />
 
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
         <link rel="canonical" href="https://sosapient.in/careers" />
+
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: CAREERS_FAQS.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          })}
+        </script>
       </Helmet>
       <SEOSchema
         pageType="careers"
         pageUrl="https://sosapient.in/careers"
         pageTitle="Careers at SoSapient | Join Our Team in Ujjain, India"
-        pageDescription="Join SoSapient — explore open roles in web development, AI and design with a growing software company in Ujjain, India."
+        pageDescription="Join SoSapient — explore open roles in web development, AI and design with a growing software company headquartered in Ujjain, India."
         breadcrumbItems={[
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
           { '@type': 'ListItem', position: 2, name: 'Careers', item: 'https://sosapient.in/careers' }
@@ -824,6 +872,44 @@ const Careers: React.FC = () => {
           </motion.div>
         </div>
       )}
+
+      {/* FAQ Section — text mirrors CAREERS_FAQS / FAQPage JSON-LD */}
+      <section id="faq" className="py-20 scroll-mt-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300">
+              Quick answers about applying to SoSapient.
+            </p>
+          </motion.div>
+
+          <div className="space-y-6">
+            {CAREERS_FAQS.map((faq, index) => (
+              <motion.div
+                key={faq.question}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.06 }}
+                viewport={{ once: true }}
+                className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+              >
+                <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">
+                  {faq.question}
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300">{faq.answer}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-br from-primary-600 to-secondary-700">

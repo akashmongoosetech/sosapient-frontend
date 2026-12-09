@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>SoSapient Blog</title>
+    <link>https://sosapient.in/blog</link>
+    <description>Insights on web development, AI development and automation, CRM/ERP software and digital marketing from SoSapient — an AI-powered software development company based in Ujjain &amp; Indore, India.</description>
+    <language>en-in</language>
+    <lastBuildDate>Wed, 09 Dec 2026 11:00:34 GMT</lastBuildDate>
+    <atom:link href="https://sosapient.in/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>What Is RAG in AI? How Businesses Can Build Smarter AI Applications Using Their Own Data</title>
+      <link>https://sosapient.in/blog/what-is-rag-in-ai-how-businesses-can-build-smarter-ai-applications-using-their-own-data</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/what-is-rag-in-ai-how-businesses-can-build-smarter-ai-applications-using-their-own-data</guid>
+      <pubDate>Tue, 08 Dec 2026 09:00:23 GMT</pubDate>
+      <description>Artificial Intelligence is transforming how businesses manage information, communicate with customers, and make decisions. However, traditional AI models often struggle to provide accurate answers based on private company information. This is where Retrieval-Augmented Generation (RAG) comes in. RAG allows AI applications to retrieve relevant information from internal documents, databases, knowledge bases, and business systems before generating responses. Instead of relying only on pre-trained knowledge, businesses can build intelligent AI assistants that understand their own data, deliver more relevant answers, and reduce incorrect responses. In this guide, discover what RAG is, how it works, its architecture, real-world business applications, benefits, challenges, and how organizations can build smarter AI-powered applications using their own data.</description>
+      <category>Technology</category>
+    </item>
+    <item>
+      <title>Software Development vs Ready-Made Software: Which Is Better for Your Business?</title>
+      <link>https://sosapient.in/blog/software-development-vs-ready-made-software</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/software-development-vs-ready-made-software</guid>
+      <pubDate>Wed, 02 Dec 2026 17:48:31 GMT</pubDate>
+      <description>Choosing the right software can make a big difference in how your business operates and grows. While ready-made software offers a quick and convenient solution, custom software development provides flexibility, scalability, and features designed specifically around your business needs. But which option is actually better? In this guide, we compare custom software development and ready-made software based on cost, features, security, scalability, maintenance, and long-term business value. Whether you run a startup, small business, or growing organization, discover how to choose the right software solution for your business goals.</description>
+      <category>Web Development</category>
+    </item>
+    <item>
+      <title>Intelligent Business Management in 2027: How AI-Powered CRM, ERP Software, and Workflow Automation Are Transforming Modern Businesses</title>
+      <link>https://sosapient.in/blog/intelligent-business-management-in-2027-how-ai-powered-crm-erp-software-and-workflow-automation-are-transforming-modern-businesses</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/intelligent-business-management-in-2027-how-ai-powered-crm-erp-software-and-workflow-automation-are-transforming-modern-businesses</guid>
+      <pubDate>Wed, 25 Nov 2026 18:19:33 GMT</pubDate>
+      <description>Discover how AI-powered CRM, modern ERP software, and intelligent workflow automation are transforming business management in 2027. Explore emerging technologies, smarter operations, connected systems, and practical strategies to build a more productive, scalable, and data-driven business.</description>
+      <category>AI/ML</category>
+    </item>
+    <item>
+      <title>Why Every Growing Business Needs a Custom CRM System</title>
+      <link>https://sosapient.in/blog/why-every-growing-business-needs-a-custom-crm-system</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/why-every-growing-business-needs-a-custom-crm-system</guid>
+      <pubDate>Tue, 17 Nov 2026 10:40:22 GMT</pubDate>
+      <description>As businesses grow, managing customer relationships through spreadsheets, emails and disconnected tools becomes increasingly difficult. A custom CRM system helps businesses organize leads, manage customer interactions, automate daily tasks and improve sales performance. Discover why investing in a CRM tailored to your business can make operations more efficient, strengthen customer relationships and support long-term growth.</description>
+      <category>Web Development</category>
+    </item>
+    <item>
+      <title>How AI Automation Can Transform Small Businesses in India</title>
+      <link>https://sosapient.in/blog/how-ai-automation-can-transform-small-businesses-in-india</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/how-ai-automation-can-transform-small-businesses-in-india</guid>
+      <pubDate>Mon, 02 Nov 2026 17:49:38 GMT</pubDate>
+      <description>Discover how AI automation can help small businesses in India reduce operational costs, automate repetitive tasks, improve customer service, generate leads, and increase productivity. Explore practical AI solutions, benefits, and real-world applications for growing businesses.</description>
+      <category>AI/ML</category>
+    </item>
+    <item>
+      <title>How Much Does Website Development Cost in India in 2026?</title>
+      <link>https://sosapient.in/blog/how-much-does-website-development-cost-in-india-in-2026</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/how-much-does-website-development-cost-in-india-in-2026</guid>
+      <pubDate>Fri, 16 Oct 2026 18:21:13 GMT</pubDate>
+      <description>How much does website development cost in India in 2026? The cost can range from ₹10,000 for a basic website to ₹10 lakh or more for a complex, custom-built web application. The final price depends on your website type, design, features, technology, and development team. In this guide, we break down website development prices in India, compare freelancer and agency costs, explain ongoing maintenance expenses, and share practical tips to help you choose the right solution for your budget. Whether you are a startup, small business, growing company, or established enterprise, learn how to plan your website investment without overspending.</description>
+      <category>Web Development</category>
+    </item>
+    <item>
+      <title>How AI Can Automate Your Business in 2026: 15 Real-World Use Cases</title>
+      <link>https://sosapient.in/blog/how-ai-can-automate-your-business-in-2026-15-real-world-use-cases</link>
+      <guid isPermaLink="true">https://sosapient.in/blog/how-ai-can-automate-your-business-in-2026-15-real-world-use-cases</guid>
+      <pubDate>Sun, 04 Oct 2026 14:01:20 GMT</pubDate>
+      <description>AI is transforming how businesses handle repetitive work, customer communication, sales, operations, and internal processes. In 2026, businesses can combine AI with automation tools, APIs, CRM systems, WhatsApp, email, websites, databases, and business software to create intelligent workflows. From AI customer support and WhatsApp chatbots to lead qualification, automated follow-ups, invoice processing, appointment booking, CRM automation, HR workflows, and AI voice agents, businesses can automate many time-consuming processes. This guide explains 15 practical AI automation use cases, their business benefits, implementation examples, and how companies can start adopting AI without unnecessarily replacing human decision-making.</description>
+      <category>AI/ML</category>
+    </item>
+  </channel>
+</rss>
