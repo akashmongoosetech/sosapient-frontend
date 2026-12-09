@@ -492,9 +492,42 @@ const Footer: React.FC = () => {
         <div
           className={`${T.divider} flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between`}
         >
-          <p className={`${T.small} text-gray-500`}>
-            © {new Date().getFullYear()} SoSapient. All rights reserved. Crafted in Ujjain, India.
-          </p>
+          <div className="flex flex-col items-start gap-3">
+            {/*
+              TechBehemoths verification badge.
+              Keep ALL of the following true — verification breaks otherwise:
+                - the link stays a normal followed link (never rel="nofollow")
+                - it renders in the served HTML (this site is prerendered by
+                  scripts/prerender.mjs, so the footer ships as static HTML on
+                  every page — do NOT move this behind a client-only render)
+                - cdn.techbehemoths.com stays in the img-src CSP allowlist
+                  (public/_headers), or the image is blocked
+              The white chip is required: the badge SVG uses dark navy text
+              (#242F46) which is unreadable on this dark footer.
+            */}
+            <a
+              href="https://techbehemoths.com/company/sosapient"
+              target="_blank"
+              rel="noopener"
+              data-techbehemoths-verification
+              aria-label="Verified company on TechBehemoths"
+              className="inline-flex rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-white/20 transition hover:shadow-md"
+            >
+              <img
+                src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg"
+                alt="TechBehemoths Verification"
+                className="h-10 w-auto"
+                loading="eager"
+                decoding="async"
+                width={123}
+                height={40}
+              />
+            </a>
+
+            <p className={`${T.small} text-gray-500`}>
+              © {new Date().getFullYear()} SoSapient. All rights reserved. Crafted in Ujjain, India.
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {legalLinks.map((l) => (
