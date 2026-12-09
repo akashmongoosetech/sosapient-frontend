@@ -25,12 +25,25 @@ export const STATIC_ROUTES = [
   ['/industries', 'monthly', '0.8'],
   ['/blog', 'weekly', '0.9'],
   ['/case-studies', 'monthly', '0.8'],
+  // Footer-linked portfolio showcase (route: src/App.tsx path="portfolio")
+  ['/portfolio', 'monthly', '0.7'],
   ['/careers', 'monthly', '0.7'],
   ['/training', 'monthly', '0.7'],
   ['/contact', 'monthly', '0.8'],
   ['/privacy', 'yearly', '0.3'],
   ['/terms', 'yearly', '0.3'],
   ['/cookies', 'yearly', '0.3'],
+  // Country landing pages (src/pages/countries/ — keep in sync with
+  // src/data/countries.ts + src/data/countryPages.ts; add new countries here)
+  ['/india', 'monthly', '0.9'],
+  ['/uae', 'monthly', '0.8'],
+  ['/united-states', 'monthly', '0.8'],
+  ['/united-kingdom', 'monthly', '0.8'],
+  ['/canada', 'monthly', '0.8'],
+  ['/netherlands', 'monthly', '0.8'],
+  ['/singapore', 'monthly', '0.8'],
+  ['/hong-kong', 'monthly', '0.8'],
+  ['/philippines', 'monthly', '0.8'],
   // Local location landing pages (Step 6)
   ['/it-company-indore', 'monthly', '0.9'],
   ['/ai-company-indore', 'monthly', '0.9'],

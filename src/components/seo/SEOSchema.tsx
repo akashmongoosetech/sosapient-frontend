@@ -1,5 +1,6 @@
 import React from 'react';
 import { CITY_PAGES } from '../../data/cityPages';
+import { COUNTRY_AREA_SERVED } from '../../data/countryPages';
 
 const SITE_URL = 'https://sosapient.in';
 
@@ -41,6 +42,9 @@ const ORGANIZATION = {
     'Ujjain, Madhya Pradesh, India',
     'Indore, Madhya Pradesh, India',
     ...CITY_AREA_SERVED,
+    // Country landing pages (src/data/countryPages.ts) — service areas only,
+    // delivered remotely from the Ujjain head office.
+    ...COUNTRY_AREA_SERVED,
     'Madhya Pradesh, India',
     'India',
     'Worldwide'
@@ -82,7 +86,7 @@ const WEBSITE = {
 };
 
 interface SEOSchemaProps {
-  pageType?: 'about' | 'contact' | 'careers' | 'services' | 'industry' | 'training' | 'privacy' | 'terms' | 'cookies' | 'blog' | 'service';
+  pageType?: 'about' | 'contact' | 'careers' | 'services' | 'industry' | 'training' | 'privacy' | 'terms' | 'cookies' | 'blog' | 'service' | 'country';
   pageUrl?: string;
   pageTitle?: string;
   pageDescription?: string;

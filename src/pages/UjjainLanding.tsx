@@ -412,7 +412,8 @@ const UjjainLanding: React.FC = () => {
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Ujjain', item: CANONICAL },
+              { '@type': 'ListItem', position: 2, name: 'India', item: `${siteUrl()}/india` },
+              { '@type': 'ListItem', position: 3, name: 'Ujjain', item: CANONICAL },
             ],
           })}
         </script>
@@ -865,7 +866,10 @@ const UjjainLanding: React.FC = () => {
               </a>
             </div>
             <p className="mt-8 text-sm text-violet-200">
-              Serving Ujjain, Madhya Pradesh and businesses worldwide.
+              Serving Ujjain, Madhya Pradesh and businesses worldwide ·{' '}
+              <Link to="/india" className="font-semibold underline underline-offset-2 hover:text-white">
+                View our India page
+              </Link>
             </p>
           </motion.div>
         </div>

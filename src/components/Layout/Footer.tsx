@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { fadeUp } from '../Home/shared';
+import { COUNTRY_PAGES } from '../../data/countries';
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: one place to keep sizes consistent across the footer */
@@ -146,17 +147,7 @@ const cities: { name: string; path?: string }[] = [
   { name: 'Ranchi', path: '/software-company-in-ranchi' },
 ];
 
-const markets = [
-  'India',
-  'UAE',
-  'United States',
-  'United Kingdom',
-  'Canada',
-  'Netherlands',
-  'Singapore',
-  'Hong Kong',
-  'Philippines',
-];
+const markets = COUNTRY_PAGES;
 
 const directories = [
   { name: 'Clutch', href: 'https://clutch.co/profile/sosapient' },
@@ -452,7 +443,19 @@ const Footer: React.FC = () => {
               <dd>
                 <ul className="flex flex-wrap gap-2">
                   {markets.map((market) => (
-                    <Chip key={market}>{market}</Chip>
+                    <Chip key={market.name}>
+                      {market.path ? (
+                        <Link
+                          to={market.path}
+                          className="transition-colors hover:text-white"
+                          aria-label={`${market.name} landing page`}
+                        >
+                          {market.name}
+                        </Link>
+                      ) : (
+                        market.name
+                      )}
+                    </Chip>
                   ))}
                 </ul>
               </dd>

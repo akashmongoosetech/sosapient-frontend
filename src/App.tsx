@@ -17,6 +17,7 @@ import ProtectedRoute, { RequireAuth, SectionAccess } from './components/Layout/
 import AdminLayout from './components/admin/AdminLayout';
 import Home from './pages/Home';
 import { CITY_LANDING_SLUGS } from './data/cityPages';
+import { COUNTRY_LANDING_SLUGS } from './data/countryPages';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 // Heavy / rarely-visited pages are code-split so the first paint
@@ -98,6 +99,13 @@ const IndoreLanding = lazy(() => import('./pages/IndoreLanding'));
 // Template city pages — slugs come from src/data/cityPages.ts (single source).
 const CityLanding = lazy(() => import('./pages/CityLanding'));
 
+// Country landing pages — src/pages/countries/ (one file per country).
+// Explicit paths only (no catch-all, so NotFound still works). Slugs must
+// match STATIC_ROUTES in scripts/lib/routes.mjs; set `path` in
+// src/data/countries.ts so the footer links to it. Add future countries here.
+const IndiaLanding = lazy(() => import('./pages/countries/IndiaLanding'));
+const CountryLanding = lazy(() => import('./pages/countries/CountryLanding'));
+
 const RouteFallback: React.FC = () => (
   <div className="flex min-h-screen items-center justify-center text-gray-500">Loading…</div>
 );
@@ -145,6 +153,12 @@ function App() {
                   {/* Template city pages — explicit slugs from src/data/cityPages.ts */}
                   {CITY_LANDING_SLUGS.map((slug) => (
                     <Route key={slug} path={`software-company-in-${slug}`} element={<CityLanding />} />
+                  ))}
+                  {/* Country landing pages — src/pages/countries/ (see src/data/countries.ts) */}
+                  <Route path="india" element={<IndiaLanding />} />
+                  {/* Template country pages — explicit slugs from src/data/countryPages.ts */}
+                  {COUNTRY_LANDING_SLUGS.map((slug) => (
+                    <Route key={slug} path={slug} element={<CountryLanding />} />
                   ))}
                   {/* Self profile for any authenticated role (ADMIN and USER) */}
                   <Route path="profile" element={<RequireAuth><Profile /></RequireAuth>} />

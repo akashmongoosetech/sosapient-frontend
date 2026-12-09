@@ -13,6 +13,7 @@ import {
   Code2,
   Factory,
   GraduationCap,
+  Globe,
   Mail,
   MapPin,
   MessageCircle,
@@ -418,7 +419,8 @@ const IndoreLanding: React.FC = () => {
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Indore', item: CANONICAL },
+              { '@type': 'ListItem', position: 2, name: 'India', item: `${siteUrl()}/india` },
+              { '@type': 'ListItem', position: 3, name: 'Indore', item: CANONICAL },
             ],
           })}
         </script>
@@ -929,6 +931,13 @@ const IndoreLanding: React.FC = () => {
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 Ujjain (HQ) · Serving Indore and beyond
               </span>
+              <Link
+                to="/india"
+                className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
+              >
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                View our India page
+              </Link>
             </div>
 
             <div className="mt-9 flex flex-wrap justify-center gap-4">
