@@ -117,7 +117,7 @@ const Services: React.FC = () => {
                 sub: "services",
               })),
               floats: [
-                { title: `${SERVICES.length} Services Live`, subtitle: "across 6 categories", icon: "Rocket" },
+                { title: `${SERVICES.length} Services Live`, subtitle: `across ${SERVICE_CATEGORIES.length} categories`, icon: "Rocket" },
                 { title: "AI + Cloud + Web", subtitle: "one team, end to end", icon: "Brain" },
               ],
             },

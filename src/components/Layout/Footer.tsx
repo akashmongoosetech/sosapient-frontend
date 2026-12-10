@@ -56,6 +56,9 @@ const footerLinks: Record<string, FooterLink[]> = {
     { name: 'SaaS Product Development', path: '/services/saas-product-development' },
     { name: 'Digital Marketing', path: '/services/digital-marketing' },
     { name: 'Social Media Promotion', path: '/services/social-media-promotion' },
+    { name: 'E-commerce Development', path: '/services/ecommerce-development' },
+    { name: 'HRMS Software', path: '/services/hrms-software-development' },
+    { name: 'Performance Marketing', path: '/services/performance-marketing' },
     { name: 'View all services', path: '/services', cta: true },
   ],
   Industries: [
