@@ -9,6 +9,8 @@ import {
   ClipboardCheck, Package, HelpCircle, Flame, CheckCircle, KeyRound,
   Trophy, FileText, BadgeCheck, Send, Mail, MapPin,
   BarChart3, BookOpen, Target,
+  Wallet, MessageSquare, GitBranch, Calendar, Bell, Layers, Stethoscope,
+  Video, Barcode, RefreshCw, LayoutGrid, Clock, Cpu, Settings,
   type LucideIcon
 } from 'lucide-react';
 import type { Service } from '../../data/services';
@@ -20,7 +22,9 @@ export const serviceIcons: Record<string, LucideIcon> = {
   HeartPulse, ShoppingCart, GraduationCap, Building2, Plane, Gamepad2, Scale,
   Clapperboard, Truck, AppWindow, Plug, ClipboardCheck, Package, HelpCircle,
   Flame, CheckCircle, KeyRound, Trophy, FileText, BadgeCheck, Send, Mail, MapPin,
-  BarChart3, BookOpen, Target
+  BarChart3, BookOpen, Target,
+  Wallet, MessageSquare, GitBranch, Calendar, Bell, Layers, Stethoscope,
+  Video, Barcode, RefreshCw, LayoutGrid, Clock, Cpu, Settings
 };
 
 export const serviceIcon = (name: string): LucideIcon => serviceIcons[name] || Briefcase;

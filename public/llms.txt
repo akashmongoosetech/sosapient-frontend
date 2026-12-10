@@ -53,6 +53,17 @@ Education Management Software — https://sosapient.in/services/education-manage
 Software Maintenance & Support — https://sosapient.in/services/software-maintenance-support
 Performance Marketing — https://sosapient.in/services/performance-marketing
 
+## Products
+Software Products — https://sosapient.in/products
+HRMS Software — https://sosapient.in/products/hrms-software
+Custom CRM — https://sosapient.in/products/custom-crm
+Enterprise ERP Solution — https://sosapient.in/products/enterprise-erp
+Real Estate CRM Solution — https://sosapient.in/products/real-estate-crm
+Healthcare Management Solution — https://sosapient.in/products/healthcare-management
+Learning Management System — https://sosapient.in/products/learning-management-system
+Inventory Management Software — https://sosapient.in/products/inventory-management
+Project Management Software — https://sosapient.in/products/project-management
+
 ## Engineering Domains
 AI & Intelligent Automation — https://sosapient.in/engineering-domains/ai-intelligent-automation
 Enterprise Systems & ERP/CRM — https://sosapient.in/engineering-domains/enterprise-systems-erp-crm

@@ -43,7 +43,7 @@ function escapeXml(v) {
 async function main() {
   console.log(`Generating sitemap for ${SITE}`);
 
-  const { serviceSlugs, industrySlugs, publishedBlogs, caseStudies, openJobs, publishedTrainings } =
+  const { serviceSlugs, industrySlugs, productSlugs, publishedBlogs, caseStudies, openJobs, publishedTrainings } =
     await loadContent();
 
   const urls = [];
@@ -57,6 +57,7 @@ async function main() {
 
   for (const slug of serviceSlugs) add(`/services/${slug}`, 'monthly', '0.8');
   for (const slug of industrySlugs) add(`/industries/${slug}`, 'monthly', '0.7');
+  for (const slug of productSlugs) add(`/products/${slug}`, 'monthly', '0.9');
   for (const b of publishedBlogs) add(`/blog/${b.slug}`, 'monthly', '0.8');
   for (const c of caseStudies) add(`/case-studies/${c.slug}`, 'monthly', '0.7');
   for (const j of openJobs) add(`/careers/${j.slug || j._id}`, 'monthly', '0.6');
@@ -81,7 +82,8 @@ async function main() {
   console.log(
     `  wrote ${unique.length} URLs -> public/sitemap.xml ` +
       `(static ${STATIC_ROUTES.length}, services ${serviceSlugs.length}, industries ${industrySlugs.length}, ` +
-      `blogs ${publishedBlogs.length}, cases ${caseStudies.length}, jobs ${openJobs.length}, trainings ${publishedTrainings.length})`,
+      `products ${productSlugs.length}, blogs ${publishedBlogs.length}, cases ${caseStudies.length}, ` +
+      `jobs ${openJobs.length}, trainings ${publishedTrainings.length})`,
   );
 }
 

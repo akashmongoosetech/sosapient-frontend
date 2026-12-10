@@ -44,6 +44,20 @@ export default {
           700: '#5a3f7a',
           800: '#4a3363',
           900: '#3d2a52',
+        },
+        // Brand purple #5727B2 — used by the Products section (additive scale,
+        // existing primary/secondary tokens are untouched).
+        brand: {
+          50: '#f4eefc',
+          100: '#e9dcf9',
+          200: '#d4baf2',
+          300: '#b891e8',
+          400: '#9a66dc',
+          500: '#7c45cd',
+          600: '#5727B2',
+          700: '#4a1f99',
+          800: '#3d1a7f',
+          900: '#331668',
         }
       },
       animation: {

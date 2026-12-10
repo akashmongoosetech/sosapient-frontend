@@ -61,6 +61,17 @@ const footerLinks: Record<string, FooterLink[]> = {
     { name: 'Performance Marketing', path: '/services/performance-marketing' },
     { name: 'View all services', path: '/services', cta: true },
   ],
+  Products: [
+    { name: 'HRMS Software', path: '/products/hrms-software' },
+    { name: 'Custom CRM', path: '/products/custom-crm' },
+    { name: 'Enterprise ERP Solution', path: '/products/enterprise-erp' },
+    { name: 'Real Estate CRM Solution', path: '/products/real-estate-crm' },
+    { name: 'Healthcare Management Solution', path: '/products/healthcare-management' },
+    { name: 'Learning Management System', path: '/products/learning-management-system' },
+    { name: 'Inventory Management Software', path: '/products/inventory-management' },
+    { name: 'Project Management Software', path: '/products/project-management' },
+    { name: 'View all products', path: '/products', cta: true },
+  ],
   Industries: [
     { name: 'Healthcare & Telehealth', path: '/industries/healthcare-telehealth' },
     { name: 'E-commerce & Retail', path: '/industries/ecommerce-retail' },
@@ -316,7 +327,7 @@ const Footer: React.FC = () => {
         {/* ============ 2. Brand + link columns ============ */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-4 lg:grid-cols-12 lg:gap-x-8">
           {/* Brand */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-3">
+          <div className="col-span-2 md:col-span-4 lg:col-span-2">
             <Link
               to="/"
               className={`inline-flex rounded-md ${T.focus}`}
@@ -353,8 +364,8 @@ const Footer: React.FC = () => {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([title, links]) => {
             const span =
-              title === 'Services'
-                ? 'col-span-2 md:col-span-2 lg:col-span-3'
+              title === 'Services' || title === 'Products'
+                ? 'col-span-2 md:col-span-2 lg:col-span-2'
                 : 'col-span-1 md:col-span-2 lg:col-span-2';
             const id = `footer-${title.toLowerCase()}`;
             return (

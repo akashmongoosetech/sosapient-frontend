@@ -87,7 +87,7 @@ const WEBSITE = {
 };
 
 interface SEOSchemaProps {
-  pageType?: 'about' | 'contact' | 'careers' | 'services' | 'industry' | 'training' | 'privacy' | 'terms' | 'cookies' | 'blog' | 'service' | 'country';
+  pageType?: 'about' | 'contact' | 'careers' | 'services' | 'industry' | 'training' | 'privacy' | 'terms' | 'cookies' | 'blog' | 'service' | 'country' | 'products' | 'product';
   pageUrl?: string;
   pageTitle?: string;
   pageDescription?: string;

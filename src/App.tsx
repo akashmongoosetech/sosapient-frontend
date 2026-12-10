@@ -47,6 +47,8 @@ const Cookies = lazy(() => import('./pages/Cookies'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
+const ProductsPage = lazy(() => import('./pages/products/ProductsPage'));
+const ProductDetail = lazy(() => import('./pages/products/ProductDetail'));
 const Industries = lazy(() => import('./pages/Industries'));
 const IndustryDetail = lazy(() => import('./pages/IndustryDetail'));
 const CaseStudies = lazy(() => import('./pages/CaseStudies'));
@@ -128,6 +130,8 @@ function App() {
                   <Route path="about" element={<About />} />
                   <Route path="services" element={<Services />} />
                   <Route path="services/:slug" element={<ServiceDetail />} />
+                  <Route path="products" element={<ProductsPage />} />
+                  <Route path="products/:slug" element={<ProductDetail />} />
                   <Route path="industries" element={<Industries />} />
                   <Route path="industries/:slug" element={<IndustryDetail />} />
                   <Route path="blog" element={<Blog />} />

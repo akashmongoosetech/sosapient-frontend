@@ -25,6 +25,20 @@
          <title> above is only the pre-hydration fallback for routes that are
          not prerendered (admin/login) and is overwritten by Helmet. -->
 
+    <!-- No-JS fallback: the prerendered HTML ships scroll-reveal elements at
+         inline opacity:0 (they animate in via framer-motion once JS runs).
+         Without scripting that would leave whole sections blank, so force the
+         final visible state here. Height-collapsed elements (e.g. closed FAQ
+         panels) stay hidden by their own overflow/height rules. -->
+    <noscript>
+      <style>
+        [data-reveal], [style*="opacity:0"], [style*="opacity: 0"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+
     <!-- Bing master search console -->
      <meta name="msvalidate.01" content="52EFFF00B7787206A07BF58C7142A55F" />
 

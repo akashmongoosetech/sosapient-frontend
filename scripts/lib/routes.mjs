@@ -22,6 +22,7 @@ export const STATIC_ROUTES = [
   ['/', 'weekly', '1.0'],
   ['/about', 'monthly', '0.8'],
   ['/services', 'weekly', '0.9'],
+  ['/products', 'weekly', '0.9'],
   ['/industries', 'monthly', '0.8'],
   ['/blog', 'weekly', '0.9'],
   ['/case-studies', 'monthly', '0.8'],
@@ -154,9 +155,10 @@ export async function collectAll(basePath, totalKey = 'total') {
  * Individual API failures degrade gracefully to an empty list for that source.
  */
 export async function loadContent() {
-  const [serviceSlugs, industrySlugs, blogs, cases, jobs, trainings] = await Promise.all([
+  const [serviceSlugs, industrySlugs, productSlugs, blogs, cases, jobs, trainings] = await Promise.all([
     slugsFrom('src/data/services.ts'),
     slugsFrom('src/data/industries.ts'),
+    slugsFrom('src/data/products.ts'),
     collectAll('/api/blogs'),
     collectAll('/api/case-studies/public'),
     collectAll('/api/jobs?status=open'),
@@ -168,7 +170,7 @@ export async function loadContent() {
   const openJobs = jobs.filter((j) => j && (j.slug || j._id));
   const publishedTrainings = trainings.filter((t) => t && t.slug);
 
-  return { serviceSlugs, industrySlugs, publishedBlogs, caseStudies, openJobs, publishedTrainings };
+  return { serviceSlugs, industrySlugs, productSlugs, publishedBlogs, caseStudies, openJobs, publishedTrainings };
 }
 
 /**
@@ -182,6 +184,7 @@ export async function buildRouteList() {
   for (const [route] of STATIC_ROUTES) routes.push(route);
   for (const slug of c.serviceSlugs) routes.push(`/services/${slug}`);
   for (const slug of c.industrySlugs) routes.push(`/industries/${slug}`);
+  for (const slug of c.productSlugs) routes.push(`/products/${slug}`);
   for (const b of c.publishedBlogs) routes.push(`/blog/${b.slug}`);
   for (const cs of c.caseStudies) routes.push(`/case-studies/${cs.slug}`);
   for (const j of c.openJobs) routes.push(`/careers/${j.slug || j._id}`);

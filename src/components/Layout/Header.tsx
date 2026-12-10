@@ -9,6 +9,7 @@ import {
 import { useTheme } from '../../contexts/ThemeContext';
 import { SERVICES, SERVICE_CATEGORIES, servicesByCategory } from '../../data/services';
 import { INDUSTRIES } from '../../data/industries';
+import { PRODUCTS } from '../../data/products';
 import { DOMAIN_PAGES, type DomainIconKey } from '../../data/domainPages';
 import { serviceIcon } from '../services/ServiceCard';
 import { resolveImageUrl } from '../../utils/imageUrl';
@@ -33,7 +34,7 @@ const DOMAIN_ICONS: Record<DomainIconKey, LucideIcon> = {
   hire: UserPlus,
 };
 
-type MenuId = 'about' | 'services' | 'industries' | 'blog' | 'casestudies';
+type MenuId = 'about' | 'services' | 'products' | 'industries' | 'blog' | 'casestudies';
 
 const aboutMenuItems = [
   { name: 'About Us', path: '/about', description: 'Our story, mission and team', Icon: Info, gradient: 'from-blue-500 to-cyan-500' },
@@ -43,9 +44,10 @@ const aboutMenuItems = [
 ];
 
 const navItems: { name: string; path: string; menu?: MenuId }[] = [
-  { name: 'Home', path: '/' },
+  // { name: 'Home', path: '/' },
   { name: 'About', path: '/about', menu: 'about' },
   { name: 'Services', path: '/services', menu: 'services' },
+  { name: 'Products', path: '/products', menu: 'products' },
   { name: 'Industries', path: '/industries', menu: 'industries' },
   { name: 'Case Studies', path: '/case-studies', menu: 'casestudies' },
   { name: 'Blog', path: '/blog', menu: 'blog' },
@@ -764,6 +766,71 @@ const Header: React.FC = () => {
     </NavDropdown>
   );
 
+  const renderProducts = (item: { name: string; path: string }) => (
+    <NavDropdown
+      key={item.name}
+      {...dropdownProps('products', item.name, item.path)}
+      anchor="bar"
+      maxWidthClass="max-w-4xl"
+    >
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-gray-100 px-6 py-4 dark:border-white/10">
+        <div className="min-w-0">
+          <p className="font-display text-base font-bold text-gray-900 dark:text-white">Software products</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            {PRODUCTS.length} focused platforms, configurable to your workflow
+          </p>
+        </div>
+        <Link
+          to="/products"
+          onClick={closeAllDropdowns}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-primary-600 transition-all hover:gap-2.5 hover:text-primary-700 dark:text-primary-400 ${focusRing}`}
+        >
+          Explore All <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <ul className="grid min-h-0 flex-1 auto-rows-fr grid-cols-1 gap-1 overflow-y-auto p-3 sm:grid-cols-2">
+        {PRODUCTS.map((p) => {
+          const Icon = serviceIcon(p.icon);
+          return (
+            <li key={p.slug} className="flex">
+              <Link
+                to={`/products/${p.slug}`}
+                onClick={closeAllDropdowns}
+                title={p.tagline}
+                className={`${rowCls} w-full items-start`}
+              >
+                <IconTile Icon={Icon} gradient={p.gradient} size="md" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold leading-snug text-gray-900 line-clamp-1 group-hover:text-primary-700 dark:text-gray-100 dark:group-hover:text-primary-300">
+                    {p.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-snug text-gray-500 line-clamp-2 dark:text-gray-400">
+                    {p.tagline}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className={footerBarCls}>
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          Not sure which product fits? We’ll guide you to the right one.
+        </p>
+        <Link
+          to="/products"
+          onClick={closeAllDropdowns}
+          className={`group inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 text-sm font-bold text-white shadow-sm transition hover:brightness-110 ${focusRing}`}
+        >
+          Explore All Products
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </Link>
+      </div>
+    </NavDropdown>
+  );
+
   /* ------------------------------- Render -------------------------------- */
 
   return (
@@ -813,6 +880,7 @@ const Header: React.FC = () => {
             {navItems.map((item) => {
               if (item.menu === 'about') return renderAbout(item);
               if (item.menu === 'services') return renderServices(item);
+              if (item.menu === 'products') return renderProducts(item);
               if (item.menu === 'industries') return renderIndustries(item);
               if (item.menu === 'casestudies') return renderCaseStudies(item);
               if (item.menu === 'blog') return renderBlog(item);
@@ -1078,6 +1146,32 @@ const Header: React.FC = () => {
                                       </div>
                                     </div>
                                   ))}
+                                </>
+                              )}
+
+                              {menu === 'products' && (
+                                <>
+                                  <MobileSubLink
+                                    to="/products"
+                                    close={close}
+                                    title="Explore All Products"
+                                    badge={String(PRODUCTS.length)}
+                                    strong
+                                  />
+                                  {PRODUCTS.map((p) => {
+                                    const Icon = serviceIcon(p.icon);
+                                    return (
+                                      <MobileSubLink
+                                        key={p.slug}
+                                        to={`/products/${p.slug}`}
+                                        close={close}
+                                        icon={<Icon className="h-4 w-4" aria-hidden="true" />}
+                                        gradient={p.gradient}
+                                        title={p.name}
+                                        sub={p.tagline}
+                                      />
+                                    );
+                                  })}
                                 </>
                               )}
 
