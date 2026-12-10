@@ -7,6 +7,7 @@ import PremiumHero from '../components/heroes/PremiumHero';
 import ImageCarousel from '../components/ImageCarousel';
 import RecaptchaCheckbox, { type RecaptchaHandle } from '../components/RecaptchaCheckbox';
 import SEOSchema from '../components/seo/SEOSchema';
+import ResumeSubmissionModal from '../components/ResumeSubmissionModal';
 import {
   MapPin,
   Clock,
@@ -68,6 +69,7 @@ const Careers: React.FC = () => {
   const navigate = useNavigate();
   const [selectedJob] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   // const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notification, setNotification] = useState<{
@@ -1066,6 +1068,9 @@ const Careers: React.FC = () => {
               and we'll keep you in mind for future opportunities.
             </p>
             <motion.button
+              type="button"
+              onClick={() => setIsResumeModalOpen(true)}
+              aria-haspopup="dialog"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="px-8 py-4 bg-white text-primary-600 rounded-lg font-semibold hover:bg-gray-50 transition-all duration-200"
@@ -1075,6 +1080,11 @@ const Careers: React.FC = () => {
           </motion.div>
         </div>
       </section>
+
+      <ResumeSubmissionModal
+        open={isResumeModalOpen}
+        onClose={() => setIsResumeModalOpen(false)}
+      />
     </div>
     </>
   );
