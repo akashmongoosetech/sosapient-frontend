@@ -8,6 +8,7 @@ import {
   type Product,
   type ProductHeroLayout
 } from '../../data/products';
+import { productExtension, type HrmsExtension } from '../../data/hrms-extensions';
 import { serviceIcon } from '../../components/services/ServiceCard';
 import ProductDashboardMockup from '../../components/products/ProductMockup';
 import ProductCard from '../../components/products/ProductCard';
@@ -15,6 +16,8 @@ import ProductFAQ from '../../components/products/ProductFAQ';
 import ProductCTA from '../../components/products/ProductCTA';
 import ProductWhyUs from '../../components/products/ProductWhyUs';
 import ProductBreadcrumb from '../../components/products/ProductBreadcrumb';
+import ProductImagePlaceholder from '../../components/products/ProductImagePlaceholder';
+import HrmsShowcase from '../../components/products/HrmsShowcase';
 import { SectionShell, fadeUp, RevealFailsafe } from '../../components/products/ProductSection';
 import SEOSchema from '../../components/seo/SEOSchema';
 import { siteUrl } from '../../utils/blog';
@@ -219,7 +222,11 @@ const ProductHero: React.FC<{ product: Product }> = ({ product }) => {
 
 /* ---------------------------- Section renderers -------------------------- */
 
-const OverviewSection: React.FC<{ product: Product; tinted: boolean }> = ({ product, tinted }) => (
+const OverviewSection: React.FC<{ product: Product; tinted: boolean; ext?: HrmsExtension }> = ({
+  product,
+  tinted,
+  ext
+}) => (
   <SectionShell
     eyebrow="Overview"
     title={`${product.name} Overview`}
@@ -239,6 +246,54 @@ const OverviewSection: React.FC<{ product: Product; tinted: boolean }> = ({ prod
           {para}
         </motion.p>
       ))}
+
+      {ext && (
+        <>
+          <motion.h3
+            {...fadeUp}
+            className="pt-4 font-display text-xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-2xl"
+          >
+            {ext.leadTitle}
+          </motion.h3>
+          {ext.intro.map((para, i) => (
+            <motion.p
+              key={`intro-${i}`}
+              {...fadeUp}
+              className="leading-relaxed text-gray-600 dark:text-gray-300"
+            >
+              {para}
+            </motion.p>
+          ))}
+
+          <motion.div {...fadeUp} className="pt-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300">
+              Key Highlights
+            </p>
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {ext.highlights.map((h) => (
+                <li
+                  key={h}
+                  className="flex items-start gap-2.5 rounded-xl border border-gray-100 bg-white px-3.5 py-2.5 text-sm font-medium leading-snug text-gray-800 shadow-sm dark:border-gray-700/70 dark:bg-gray-800 dark:text-gray-100"
+                >
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400"
+                    aria-hidden="true"
+                  />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          <motion.div {...fadeUp} className="pt-4">
+            <ProductImagePlaceholder
+              id="hrms-overview"
+              label="SoSapient HRMS Dashboard Overview"
+              className="aspect-video"
+            />
+          </motion.div>
+        </>
+      )}
     </div>
   </SectionShell>
 );
@@ -577,6 +632,7 @@ const ProductDetail: React.FC = () => {
   }
 
   const canonical = `${siteUrl()}/products/${product.slug}`;
+  const ext = productExtension(product.slug);
 
   const order = SECTION_ORDER[product.heroLayout].filter(
     (key) => key !== 'integrations' || (product.integrations?.length ?? 0) > 0
@@ -585,7 +641,7 @@ const ProductDetail: React.FC = () => {
   const renderSection = (key: SectionKey, tinted: boolean): React.ReactElement => {
     switch (key) {
       case 'overview':
-        return <OverviewSection key={key} product={product} tinted={tinted} />;
+        return <OverviewSection key={key} product={product} tinted={tinted} ext={ext} />;
       case 'features':
         return <FeaturesSection key={key} product={product} tinted={tinted} />;
       case 'benefits':
@@ -667,7 +723,14 @@ const ProductDetail: React.FC = () => {
 
       <ProductHero product={product} />
 
-      {order.map((key, i) => renderSection(key, i % 2 === 1))}
+      {order.map((key, i) => (
+        <React.Fragment key={key}>
+          {renderSection(key, i % 2 === 1)}
+          {ext && key === 'features' && (
+            <HrmsShowcase ext={ext} startTinted={i % 2 === 0} />
+          )}
+        </React.Fragment>
+      ))}
 
       <ProductWhyUs
         title={`Why Choose SoSapient for ${product.shortName}?`}
@@ -695,6 +758,10 @@ const ProductDetail: React.FC = () => {
         description="Tell us how your team works today — we will show you how this platform fits, configured around your process."
         primaryLabel="Discuss Your Requirements"
         secondaryLabel="Contact Us"
+        extraDescription={ext?.cta.description}
+        highlights={ext?.cta.highlights}
+        tagline={ext?.cta.tagline}
+        note={ext?.cta.note}
       />
     </>
   );

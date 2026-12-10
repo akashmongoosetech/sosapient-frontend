@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Menu, X, Moon, Sun, ChevronDown, ArrowRight, ArrowUpRight, Info, Newspaper, Briefcase, Mail,
   Facebook, Linkedin, Instagram, Twitter, Sparkles, Bot, Building2, Cloud, Store, Smartphone,
-  Megaphone, UserPlus, type LucideIcon,
+  Megaphone, UserPlus, PackageOpen, type LucideIcon,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { SERVICES, SERVICE_CATEGORIES, servicesByCategory } from '../../data/services';
@@ -41,6 +41,7 @@ const aboutMenuItems = [
   { name: 'Blog', path: '/blog', description: 'Insights, guides and updates', Icon: Newspaper, gradient: 'from-purple-500 to-pink-500' },
   { name: 'Careers', path: '/careers', description: 'Join our growing team', Icon: Briefcase, gradient: 'from-green-500 to-teal-500' },
   { name: 'Contact', path: '/contact', description: 'Get in touch with us', Icon: Mail, gradient: 'from-orange-500 to-red-500' },
+  { name: 'Products', path: '/products', description: 'Explore our products', Icon: PackageOpen, gradient: 'from-violet-500 to-blue-500' },
 ];
 
 const navItems: { name: string; path: string; menu?: MenuId }[] = [

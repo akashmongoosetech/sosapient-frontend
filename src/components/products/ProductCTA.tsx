@@ -15,13 +15,25 @@ const ProductCTA: React.FC<{
   primaryTo?: string;
   secondaryLabel?: string;
   secondaryTo?: string;
+  /** Optional appended description line (HRMS page). */
+  extraDescription?: string;
+  /** Optional highlight chips shown under the description (HRMS page). */
+  highlights?: string[];
+  /** Optional closing tagline (HRMS page). */
+  tagline?: string;
+  /** Optional note under the tagline (HRMS page). */
+  note?: string;
 }> = ({
   title,
   description,
   primaryLabel = 'Discuss Your Requirements',
   primaryTo = '/contact',
   secondaryLabel = 'Contact Us',
-  secondaryTo = '/contact'
+  secondaryTo = '/contact',
+  extraDescription,
+  highlights,
+  tagline,
+  note
 }) => (
   <section className="bg-white px-4 pb-16 pt-4 dark:bg-gray-900 sm:px-6 lg:px-8">
     <motion.div
@@ -52,6 +64,25 @@ const ProductCTA: React.FC<{
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-base text-gray-300 sm:text-lg">{description}</p>
 
+        {extraDescription && (
+          <p className="mx-auto mt-3 max-w-2xl text-base text-gray-300 sm:text-lg">
+            {extraDescription}
+          </p>
+        )}
+
+        {highlights && highlights.length > 0 && (
+          <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2.5">
+            {highlights.map((h) => (
+              <li
+                key={h}
+                className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
+              >
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             to={primaryTo}
@@ -67,6 +98,15 @@ const ProductCTA: React.FC<{
             {secondaryLabel}
           </Link>
         </div>
+
+        {tagline && (
+          <p className="mt-8 font-display text-lg font-extrabold tracking-tight text-white sm:text-xl">
+            {tagline}
+          </p>
+        )}
+        {note && (
+          <p className="mt-2 text-sm font-semibold text-brand-200">{note}</p>
+        )}
       </div>
     </motion.div>
   </section>
