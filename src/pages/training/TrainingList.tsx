@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { Search, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { TrainingCard } from '../../components/training/TrainingCard';
+import { breadcrumbJsonLd } from '../../components/seo/breadcrumbs';
 import { TrainingListItem } from '../../types/training';
 import { trackPageView } from '../../utils/analytics';
 
@@ -161,16 +162,10 @@ const TrainingList: React.FC<TrainingListProps> = () => {
             url: 'https://sosapient.in/training'
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sosapient.in/' },
-              { '@type': 'ListItem', position: 2, name: 'Training', item: 'https://sosapient.in/training' }
-            ]
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: 'https://sosapient.in/' },
+          { name: 'Training', item: 'https://sosapient.in/training' }
+        ])}
       </Helmet>
 
       <div className="bg-white dark:bg-gray-900">

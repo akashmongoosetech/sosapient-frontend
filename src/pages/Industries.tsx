@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { INDUSTRIES } from '../data/industries';
 import { siteUrl } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 import { IndustryCard } from '../components/industries/IndustrySections';
 
 const Industries: React.FC = () => {
@@ -43,16 +44,10 @@ const Industries: React.FC = () => {
             url: canonical
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Industries', item: canonical }
-            ]
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          { name: 'Industries', item: canonical }
+        ])}
       </Helmet>
 
       <section className="relative overflow-hidden bg-gradient-to-br from-primary-50 via-white to-secondary-50 py-16 dark:from-gray-800 dark:via-gray-900 dark:to-gray-900 sm:py-24">

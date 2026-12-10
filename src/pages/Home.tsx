@@ -42,17 +42,17 @@ const Home: React.FC = () => {
         <meta name="twitter:image" content="https://sosapient.in/og/og-cover-1200x630.png" />
         <meta name="twitter:image:alt" content="SoSapient — Web Development & AI Solutions" />
       </Helmet>
-      {/* Single source of truth for Organization/WebSite/WebPage/Breadcrumb
-          schema — the duplicate inline Organization node previously emitted
-          here was removed to avoid entity fragmentation. */}
+      {/* Single source of truth for Organization/WebSite/WebPage schema —
+          the duplicate inline Organization node previously emitted here was
+          removed to avoid entity fragmentation. No BreadcrumbList is emitted
+          for the homepage: a one-level crumb ("Home") is not eligible for
+          Google's breadcrumb rich results, so declaring it only produced the
+          "Invalid object type for field itemListElement" report. */}
       <SEOSchema
         pageType="about"
         pageUrl="https://sosapient.in/"
         pageTitle="Full Stack Web Development & AI Solutions | SoSapient"
         pageDescription="SoSapient builds MERN stack apps, AI chatbots & automation, CRM/ERP software, plus SEO and social media growth — from Ujjain, India, for clients in Indore and worldwide."
-        breadcrumbItems={[
-          { position: 1, name: 'Home', item: 'https://sosapient.in/' }
-        ]}
       />
       <Hero />
       <TechStack />

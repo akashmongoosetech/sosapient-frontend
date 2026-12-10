@@ -11,6 +11,7 @@ import { SERVICES, SERVICE_CATEGORIES, servicesByCategory } from '../../data/ser
 import { INDUSTRIES } from '../../data/industries';
 import { DOMAIN_PAGES, type DomainIconKey } from '../../data/domainPages';
 import { serviceIcon } from '../services/ServiceCard';
+import { resolveImageUrl } from '../../utils/imageUrl';
 
 const LOGO_URL = 'https://ik.imagekit.io/sentyaztie/Dlogo.png?updatedAt=1749928182723';
 
@@ -32,7 +33,7 @@ const DOMAIN_ICONS: Record<DomainIconKey, LucideIcon> = {
   hire: UserPlus,
 };
 
-type MenuId = 'about' | 'services' | 'industries';
+type MenuId = 'about' | 'services' | 'industries' | 'blog' | 'casestudies';
 
 const aboutMenuItems = [
   { name: 'About Us', path: '/about', description: 'Our story, mission and team', Icon: Info, gradient: 'from-blue-500 to-cyan-500' },
@@ -46,8 +47,8 @@ const navItems: { name: string; path: string; menu?: MenuId }[] = [
   { name: 'About', path: '/about', menu: 'about' },
   { name: 'Services', path: '/services', menu: 'services' },
   { name: 'Industries', path: '/industries', menu: 'industries' },
-  { name: 'Case Studies', path: '/case-studies' },
-  { name: 'Blog', path: '/blog' },
+  { name: 'Case Studies', path: '/case-studies', menu: 'casestudies' },
+  { name: 'Blog', path: '/blog', menu: 'blog' },
   { name: 'Training', path: '/training' },
 ];
 
@@ -93,6 +94,124 @@ const IconTile: React.FC<{ Icon: LucideIcon; gradient: string; size?: 'sm' | 'md
 );
 
 /* ------------------------------------------------------------------ */
+/* Latest-post previews (Blog & Case Studies dropdowns)                */
+/* ------------------------------------------------------------------ */
+
+type PreviewItem = {
+  key: string;
+  to: string;
+  title: string;
+  meta: string;
+  image: string;
+  /** API-provided gradient for the fallback tile (case studies only). */
+  gradient?: string;
+};
+
+type PreviewData = { items: PreviewItem[]; total: number };
+type PreviewStatus = 'idle' | 'loading' | 'done';
+
+const toTimestamp = (v?: string): number => {
+  const t = new Date(v || 0).getTime();
+  return Number.isNaN(t) ? 0 : t;
+};
+
+const formatPreviewDate = (v?: string): string => {
+  if (!v) return '';
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+const PreviewThumb: React.FC<{
+  item: PreviewItem;
+  Icon: LucideIcon;
+  fallbackGradient: string;
+}> = ({ item, Icon, fallbackGradient }) => {
+  const [ok, setOk] = useState(Boolean(item.image));
+  useEffect(() => setOk(Boolean(item.image)), [item.image]);
+  if (ok && item.image) {
+    return (
+      <img
+        src={item.image}
+        alt=""
+        loading="lazy"
+        onError={() => setOk(false)}
+        className="h-14 w-20 shrink-0 rounded-lg object-cover shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+      />
+    );
+  }
+  return (
+    <span
+      className={`inline-flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${item.gradient || fallbackGradient} text-white shadow-sm`}
+      aria-hidden="true"
+    >
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+};
+
+/** Rows + loading skeletons + empty state, shared by both preview dropdowns. */
+const PreviewList: React.FC<{
+  status: PreviewStatus;
+  data: PreviewData | null;
+  Icon: LucideIcon;
+  fallbackGradient: string;
+  emptyText: string;
+  close: () => void;
+}> = ({ status, data, Icon, fallbackGradient, emptyText, close }) => {
+  if (status === 'done' && (!data || data.items.length === 0)) {
+    return (
+      <p className="px-5 py-7 text-center text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        {emptyText}
+      </p>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="space-y-1 px-2.5 pb-2 pt-1.5" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3 rounded-xl p-2">
+            <div className="h-14 w-20 shrink-0 animate-pulse rounded-lg bg-gray-100 dark:bg-white/10" />
+            <div className="min-w-0 flex-1 space-y-2 py-1">
+              <div className="h-3.5 w-3/4 animate-pulse rounded bg-gray-100 dark:bg-white/10" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100/70 dark:bg-white/5" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <ul className="space-y-0.5 px-2.5 pb-2 pt-1.5">
+      {data.items.map((it) => (
+        <li key={it.key}>
+          <Link
+            to={it.to}
+            onClick={close}
+            title={it.title}
+            className={`group flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 hover:bg-primary-50 dark:hover:bg-white/10 ${focusRing}`}
+          >
+            <PreviewThumb item={it} Icon={Icon} fallbackGradient={fallbackGradient} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold leading-snug text-gray-900 line-clamp-2 group-hover:text-primary-700 dark:text-gray-100 dark:group-hover:text-primary-300">
+                {it.title}
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-gray-400">
+                {it.meta}
+              </span>
+            </span>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0 text-primary-500 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+              aria-hidden="true"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Desktop dropdown shell: trigger + hover bridge + animated panel      */
 /* ------------------------------------------------------------------ */
 
@@ -108,13 +227,15 @@ interface NavDropdownProps {
   /** 'trigger' = small menu centred under its button, 'bar' = mega menu aligned to the header bar */
   anchor: 'trigger' | 'bar';
   maxWidthClass?: string;
+  /** Panel width for 'trigger'-anchored menus (bar menus use maxWidthClass). */
+  triggerWidthClass?: string;
   reduceMotion: boolean;
   children: React.ReactNode;
 }
 
 const NavDropdown: React.FC<NavDropdownProps> = ({
   id, label, to, active, open, onOpen, onScheduleClose, onClose, anchor,
-  maxWidthClass = 'max-w-none', reduceMotion, children,
+  maxWidthClass = 'max-w-none', triggerWidthClass = 'w-[340px]', reduceMotion, children,
 }) => {
   const offset = reduceMotion ? 0 : 10;
   return (
@@ -146,7 +267,7 @@ const NavDropdown: React.FC<NavDropdownProps> = ({
           <div
             className={
               anchor === 'trigger'
-                ? 'absolute left-1/2 top-full z-50 w-[340px] -translate-x-1/2 pt-3'
+                ? `absolute left-1/2 top-full z-50 ${triggerWidthClass} -translate-x-1/2 pt-3`
                 : 'absolute inset-x-0 top-full z-50 pt-3'
             }
           >
@@ -183,6 +304,84 @@ const Header: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const reduceMotion = !!useReducedMotion();
+
+  /* Latest blog / case-study previews — fetched lazily on first open only. */
+  const [blogPreview, setBlogPreview] = useState<PreviewData | null>(null);
+  const [blogStatus, setBlogStatus] = useState<PreviewStatus>('idle');
+  const [casePreview, setCasePreview] = useState<PreviewData | null>(null);
+  const [caseStatus, setCaseStatus] = useState<PreviewStatus>('idle');
+  const blogAttempted = useRef(false);
+  const caseAttempted = useRef(false);
+
+  const loadBlogPreview = useCallback(async () => {
+    if (blogAttempted.current) return;
+    blogAttempted.current = true;
+    setBlogStatus('loading');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/blogs?page=1&limit=6&status=published`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        const latest = [...json.data].sort(
+          (a: any, b: any) =>
+            toTimestamp(b.publishedAt || b.createdAt) - toTimestamp(a.publishedAt || a.createdAt)
+        );
+        setBlogPreview({
+          items: latest.slice(0, 3).map((p: any, i: number) => ({
+            key: String(p._id || p.slug || `post-${i}`),
+            to: `/blog/${p.slug}`,
+            title: String(p.title || 'Blog post'),
+            meta: [p.category, formatPreviewDate(p.publishedAt || p.createdAt)]
+              .filter(Boolean)
+              .join(' · '),
+            image: resolveImageUrl(p.image),
+          })),
+          total: Number(json.pagination?.totalItems ?? json.pagination?.totalBlogs) || 0,
+        });
+      }
+    } catch {
+      // Preview is optional — the "See all" link still works.
+    } finally {
+      setBlogStatus('done');
+    }
+  }, []);
+
+  const loadCasePreview = useCallback(async () => {
+    if (caseAttempted.current) return;
+    caseAttempted.current = true;
+    setCaseStatus('loading');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/case-studies/public?page=1&limit=6`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        const latest = [...json.data].sort(
+          (a: any, b: any) => toTimestamp(b.createdAt) - toTimestamp(a.createdAt)
+        );
+        setCasePreview({
+          items: latest.slice(0, 3).map((p: any, i: number) => ({
+            key: String(p._id || p.slug || `case-${i}`),
+            to: `/case-studies/${p.slug}`,
+            title: String(p.title || 'Case study'),
+            meta: [p.client, p.duration].filter(Boolean).join(' · '),
+            image: resolveImageUrl(p.thumbnailImageUrl),
+            gradient: typeof p.color === 'string' ? p.color : undefined,
+          })),
+          total: Number(json.pagination?.totalItems) || 0,
+        });
+      }
+    } catch {
+      // Preview is optional — the "See all" link still works.
+    } finally {
+      setCaseStatus('done');
+    }
+  }, []);
+
+  const prefetchPreview = useCallback(
+    (id: MenuId) => {
+      if (id === 'blog') void loadBlogPreview();
+      else if (id === 'casestudies') void loadCasePreview();
+    },
+    [loadBlogPreview, loadCasePreview]
+  );
 
   const clearTimer = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -261,7 +460,10 @@ const Header: React.FC = () => {
     to,
     active: isActive(to),
     open: openMenu === id,
-    onOpen: () => open(id),
+    onOpen: () => {
+      open(id);
+      prefetchPreview(id);
+    },
     onScheduleClose: scheduleClose,
     onClose: closeAllDropdowns,
     reduceMotion,
@@ -422,6 +624,84 @@ const Header: React.FC = () => {
     </NavDropdown>
   );
 
+  const renderBlog = (item: { name: string; path: string }) => (
+    <NavDropdown
+      key={item.name}
+      {...dropdownProps('blog', item.name, item.path)}
+      anchor="trigger"
+      triggerWidthClass="w-[380px] max-w-[calc(100vw_-_1.5rem)]"
+    >
+      <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
+        <p className={sectionLabelCls}>
+          <span className="h-px w-4 bg-gradient-to-r from-primary-500 to-secondary-500" aria-hidden="true" />
+          Recent Blog Posts
+        </p>
+        {blogPreview && blogPreview.total > 0 && (
+          <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 ring-1 ring-primary-100 dark:bg-white/10 dark:text-primary-300 dark:ring-white/10">
+            {blogPreview.total}
+          </span>
+        )}
+      </div>
+      <PreviewList
+        status={blogStatus}
+        data={blogPreview}
+        Icon={Newspaper}
+        fallbackGradient="from-primary-600 to-secondary-600"
+        emptyText="Fresh posts are on the way — check back soon."
+        close={closeAllDropdowns}
+      />
+      <div className="border-t border-gray-100 bg-gray-50/80 px-3.5 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+        <Link
+          to="/blog"
+          onClick={closeAllDropdowns}
+          className={`group flex w-full items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 ${focusRing}`}
+        >
+          See all blog posts
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </Link>
+      </div>
+    </NavDropdown>
+  );
+
+  const renderCaseStudies = (item: { name: string; path: string }) => (
+    <NavDropdown
+      key={item.name}
+      {...dropdownProps('casestudies', item.name, item.path)}
+      anchor="trigger"
+      triggerWidthClass="w-[380px] max-w-[calc(100vw_-_1.5rem)]"
+    >
+      <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
+        <p className={sectionLabelCls}>
+          <span className="h-px w-4 bg-gradient-to-r from-primary-500 to-secondary-500" aria-hidden="true" />
+          Recent Case Studies
+        </p>
+        {casePreview && casePreview.total > 0 && (
+          <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-bold text-primary-700 ring-1 ring-primary-100 dark:bg-white/10 dark:text-primary-300 dark:ring-white/10">
+            {casePreview.total}
+          </span>
+        )}
+      </div>
+      <PreviewList
+        status={caseStatus}
+        data={casePreview}
+        Icon={Briefcase}
+        fallbackGradient="from-secondary-600 to-primary-600"
+        emptyText="New case studies are coming soon."
+        close={closeAllDropdowns}
+      />
+      <div className="border-t border-gray-100 bg-gray-50/80 px-3.5 py-3 dark:border-white/10 dark:bg-white/[0.03]">
+        <Link
+          to="/case-studies"
+          onClick={closeAllDropdowns}
+          className={`group flex w-full items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 ${focusRing}`}
+        >
+          See all case studies
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </Link>
+      </div>
+    </NavDropdown>
+  );
+
   const renderIndustries = (item: { name: string; path: string }) => (
     <NavDropdown
       key={item.name}
@@ -534,6 +814,8 @@ const Header: React.FC = () => {
               if (item.menu === 'about') return renderAbout(item);
               if (item.menu === 'services') return renderServices(item);
               if (item.menu === 'industries') return renderIndustries(item);
+              if (item.menu === 'casestudies') return renderCaseStudies(item);
+              if (item.menu === 'blog') return renderBlog(item);
               return (
                 <Link key={item.name} to={item.path} className={triggerCls(isActive(item.path))}>
                   {item.name}
@@ -623,7 +905,10 @@ const Header: React.FC = () => {
                       {menu && (
                         <button
                           type="button"
-                          onClick={() => setMobileOpen(isOpen ? null : menu)}
+                          onClick={() => {
+                            if (!isOpen) prefetchPreview(menu);
+                            setMobileOpen(isOpen ? null : menu);
+                          }}
                           aria-expanded={isOpen}
                           aria-controls={`m-${menu}`}
                           aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${item.name} submenu`}
@@ -661,6 +946,84 @@ const Header: React.FC = () => {
                                     sub={sub.description}
                                   />
                                 ))}
+
+                              {menu === 'casestudies' && (
+                                <>
+                                  <MobileSubLink
+                                    to="/case-studies"
+                                    close={close}
+                                    title="View All Case Studies"
+                                    badge={casePreview && casePreview.total > 0 ? String(casePreview.total) : undefined}
+                                    strong
+                                  />
+                                  {casePreview?.items.map((it) => (
+                                    <MobileSubLink
+                                      key={it.key}
+                                      to={it.to}
+                                      close={close}
+                                      title={it.title}
+                                      sub={it.meta}
+                                      icon={
+                                        it.image ? (
+                                          <img src={it.image} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                                        ) : (
+                                          <Briefcase className="h-4 w-4" aria-hidden="true" />
+                                        )
+                                      }
+                                      gradient={it.gradient || 'from-secondary-600 to-primary-600'}
+                                    />
+                                  ))}
+                                  {caseStatus === 'loading' && (
+                                    <p className="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">
+                                      Loading latest case studies…
+                                    </p>
+                                  )}
+                                  {caseStatus === 'done' && (!casePreview || casePreview.items.length === 0) && (
+                                    <p className="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">
+                                      New case studies are coming soon.
+                                    </p>
+                                  )}
+                                </>
+                              )}
+
+                              {menu === 'blog' && (
+                                <>
+                                  <MobileSubLink
+                                    to="/blog"
+                                    close={close}
+                                    title="View All Blog Posts"
+                                    badge={blogPreview && blogPreview.total > 0 ? String(blogPreview.total) : undefined}
+                                    strong
+                                  />
+                                  {blogPreview?.items.map((it) => (
+                                    <MobileSubLink
+                                      key={it.key}
+                                      to={it.to}
+                                      close={close}
+                                      title={it.title}
+                                      sub={it.meta}
+                                      icon={
+                                        it.image ? (
+                                          <img src={it.image} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                                        ) : (
+                                          <Newspaper className="h-4 w-4" aria-hidden="true" />
+                                        )
+                                      }
+                                      gradient="from-primary-600 to-secondary-600"
+                                    />
+                                  ))}
+                                  {blogStatus === 'loading' && (
+                                    <p className="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">
+                                      Loading latest posts…
+                                    </p>
+                                  )}
+                                  {blogStatus === 'done' && (!blogPreview || blogPreview.items.length === 0) && (
+                                    <p className="px-3 py-2 text-xs text-gray-400 dark:text-gray-500">
+                                      Fresh posts are on the way.
+                                    </p>
+                                  )}
+                                </>
+                              )}
 
                               {menu === 'services' && (
                                 <>

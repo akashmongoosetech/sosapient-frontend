@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useLiveTimeAgo, formatAbsoluteDate } from "../../utils/time";
 import { resolveBlogSeo, siteUrl } from "../../utils/blog";
+import { breadcrumbJsonLd } from "../../components/seo/breadcrumbs";
 import BookReaderLoader from "../../components/Loaders/BookReaderLoader";
 import RelatedArticles from "../../components/Blog/RelatedArticles";
 import Comments from "../../components/Blog/Comments";
@@ -423,32 +424,11 @@ const BlogPost: React.FC = () => {
             },
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: `${siteUrl()}/`,
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Blog",
-                item: `${siteUrl()}/blog`,
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: blogPost.title,
-                item: seo.canonical,
-              },
-            ],
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: "Home", item: `${siteUrl()}/` },
+          { name: "Blog", item: `${siteUrl()}/blog` },
+          { name: blogPost.title, item: seo.canonical },
+        ])}
       </Helmet>
 
       <div className="bg-white dark:bg-gray-900">

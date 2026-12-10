@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { siteUrl } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 import {
   cityBySlug,
   cityFaqs,
@@ -354,17 +355,11 @@ const CityLanding: React.FC = () => {
             })}
           </script>
         ))}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'India', item: `${siteUrl()}/india` },
-              { '@type': 'ListItem', position: 3, name: data.name, item: canonical },
-            ],
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          { name: 'India', item: `${siteUrl()}/india` },
+          { name: data.name, item: canonical },
+        ])}
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

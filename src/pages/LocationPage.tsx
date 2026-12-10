@@ -6,6 +6,7 @@ import { ArrowRight, MapPin, Building2, CheckCircle2, ChevronDown } from 'lucide
 import { LocationPage as LocationPageData, locationBySlug } from '../data/locations';
 import { serviceBySlug } from '../data/services';
 import { siteUrl } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 
 /**
  * Shared template for the local landing pages (/it-company-indore, …).
@@ -78,16 +79,13 @@ const LocationPageView: React.FC<{ data: LocationPageData }> = ({ data }) => {
             })}
           </script>
         ))}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: `${data.keyword}`.replace(/^\w/, (c) => c.toUpperCase()), item: canonical },
-            ],
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          {
+            name: `${data.keyword}`.replace(/^\w/, (c) => c.toUpperCase()),
+            item: canonical,
+          },
+        ])}
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

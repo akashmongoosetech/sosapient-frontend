@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { serviceBySlug } from '../data/services';
 import { siteUrl } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 import {
   ServiceHero, ServiceOverview, ServiceWhyNeed, ServiceBenefits,
   ServiceDeliverables, ServiceTechnologies, ServiceProcess, ServiceWhyUs,
@@ -74,17 +75,11 @@ const ServiceDetail: React.FC = () => {
             areaServed: 'Worldwide'
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Services', item: `${siteUrl()}/services` },
-              { '@type': 'ListItem', position: 3, name: service.name, item: canonical }
-            ]
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          { name: 'Services', item: `${siteUrl()}/services` },
+          { name: service.name, item: canonical }
+        ])}
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

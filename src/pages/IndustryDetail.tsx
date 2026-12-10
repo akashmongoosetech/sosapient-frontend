@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { industryBySlug } from '../data/industries';
 import { siteUrl } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 import IndustryHero from '../components/industries/IndustryHero';
 import {
   IndustryOverview, IndustryChallenges, IndustrySolutions,
@@ -75,17 +76,11 @@ const IndustryDetail: React.FC = () => {
             areaServed: 'Worldwide'
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Industries', item: `${siteUrl()}/industries` },
-              { '@type': 'ListItem', position: 3, name: industry.name, item: canonical }
-            ]
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          { name: 'Industries', item: `${siteUrl()}/industries` },
+          { name: industry.name, item: canonical }
+        ])}
         <script type="application/ld+json">
           {JSON.stringify({
             '@context': 'https://schema.org',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { CITY_PAGES } from '../../data/cityPages';
 import { COUNTRY_AREA_SERVED } from '../../data/countryPages';
+import { buildBreadcrumbList, type BreadcrumbInput } from './breadcrumbs';
 
 const SITE_URL = 'https://sosapient.in';
 
@@ -90,7 +91,12 @@ interface SEOSchemaProps {
   pageUrl?: string;
   pageTitle?: string;
   pageDescription?: string;
-  breadcrumbItems?: Array<{ position: number; name: string; item: string }>;
+  /**
+   * Crumbs for this page, top-down (Home first). The shared builder adds
+   * `@type: "ListItem"`, renumbers positions from 1 and emits nothing when
+   * fewer than two valid crumbs are supplied (see ./breadcrumbs.tsx).
+   */
+  breadcrumbItems?: BreadcrumbInput[];
 }
 
 const SEOSchema: React.FC<SEOSchemaProps> = ({
@@ -145,15 +151,14 @@ const SEOSchema: React.FC<SEOSchemaProps> = ({
     );
   }
 
-  // BreadcrumbList
-  if (breadcrumbItems && breadcrumbItems.length > 0) {
+  // BreadcrumbList — built by the shared helper so every page gets
+  // `@type: "ListItem"` entries, sequential positions and no schema at all
+  // when fewer than two valid crumbs exist (Google needs ≥2 levels).
+  const breadcrumbSchema = buildBreadcrumbList(breadcrumbItems);
+  if (breadcrumbSchema) {
     scripts.push(
       <script key="breadcrumb" type="application/ld+json">
-        {JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: breadcrumbItems
-        })}
+        {JSON.stringify(breadcrumbSchema)}
       </script>
     );
   }

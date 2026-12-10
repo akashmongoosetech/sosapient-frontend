@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import BlogRichContent from '../components/Blog/BlogRichContent';
 import CaseStudyCard from '../components/case-studies/CaseStudyCard';
 import { siteUrl, stripHtml, absoluteUrl, truncateTitle } from '../utils/blog';
+import { breadcrumbJsonLd } from '../components/seo/breadcrumbs';
 import { CaseStudy, caseStudyIcon } from '../types/caseStudy';
 
 const CaseStudyDetails: React.FC = () => {
@@ -148,17 +149,11 @@ const CaseStudyDetails: React.FC = () => {
             mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }
           })}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl()}/` },
-              { '@type': 'ListItem', position: 2, name: 'Case Studies', item: `${siteUrl()}/case-studies` },
-              { '@type': 'ListItem', position: 3, name: doc.title, item: canonical }
-            ]
-          })}
-        </script>
+        {breadcrumbJsonLd([
+          { name: 'Home', item: `${siteUrl()}/` },
+          { name: 'Case Studies', item: `${siteUrl()}/case-studies` },
+          { name: doc.title, item: canonical }
+        ])}
       </Helmet>
 
       {/* Hero */}
