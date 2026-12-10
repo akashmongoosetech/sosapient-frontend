@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from "react-helmet-async";
 import { trackFormSubmit } from '../utils/analytics';
 import PremiumHero from '../components/heroes/PremiumHero';
+import ImageCarousel from '../components/ImageCarousel';
 import RecaptchaCheckbox, { type RecaptchaHandle } from '../components/RecaptchaCheckbox';
 import SEOSchema from '../components/seo/SEOSchema';
 import {
@@ -18,7 +19,13 @@ import {
   X,
   Send,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  GraduationCap,
+  HeartHandshake,
+  Lightbulb,
+  Rocket,
+  TrendingUp,
+  Users,
 } from 'lucide-react';
 
 /**
@@ -167,6 +174,66 @@ const Careers: React.FC = () => {
       icon: Award,
       title: 'Growth Opportunities',
       description: 'Professional development budget, conference attendance, and career advancement.'
+    }
+  ];
+
+  const workplaceImages = [
+    {
+      src: '/images/careers/c1.webp',
+      alt: 'collaborative team environment'
+    },
+    {
+      src: '/images/careers/c2.webp',
+      alt: 'modern office space'
+    },
+    {
+      src: '/images/careers/c3.webp',
+      alt: 'people working together'
+    },
+    {
+      src: '/images/careers/c4.webp',
+      alt: 'creative workspace'
+    },
+    {
+      src: '/images/careers/c5.webp',
+      alt: 'team collaboration'
+    },
+    {
+      src: '/images/careers/c6.webp',
+      alt: 'open work environment'
+    }
+  ];
+
+  const workplaceBenefits = [
+    {
+      icon: HeartHandshake,
+      title: 'Work-Life Harmony',
+      description: 'Balance your professional and personal goals with a people-first environment that values flexibility, well-being, and productivity.'
+    },
+    {
+      icon: Lightbulb,
+      title: 'Innovation at Every Step',
+      description: 'Explore modern technologies, AI-powered solutions, and emerging tools while building applications that solve real business challenges.'
+    },
+    {
+      icon: GraduationCap,
+      title: 'Continuous Skill Development',
+      description: 'Strengthen your expertise through hands-on projects, constructive feedback, team discussions, and opportunities to explore new skills.'
+    },
+    {
+      icon: TrendingUp,
+      title: 'Opportunities to Grow',
+      description: 'Take ownership of meaningful responsibilities, showcase your strengths, and develop professionally as you progress in your career.'
+    },
+    {
+      icon: Users,
+      title: 'People-First Environment',
+      description: 'Collaborate with passionate professionals who exchange ideas, support one another, and work together to achieve shared goals.'
+    },
+    {
+      icon: Rocket,
+      title: 'Create Work That Matters',
+      description: 'Contribute to real-world digital products, work across diverse projects, and turn creative ideas into solutions with meaningful impact.'
     }
   ];
 
@@ -497,9 +564,80 @@ const Careers: React.FC = () => {
             ))}
           </div>
         </div>
-      </section>
+        </section>
 
-      {/* Application Modal */}
+        {/* More Than Just a Workplace */}
+        <section id="more-than-workplace" className="py-16 lg:py-20 bg-gray-50 dark:bg-gray-800 scroll-mt-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* items-stretch: both columns share the same height on desktop */}
+            <div className="grid items-stretch gap-8 lg:grid-cols-2 lg:gap-14">
+              {/* Left: carousel (image + dots) fills the whole column height */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                viewport={{ once: true }}
+                className="min-w-0 lg:h-full"
+              >
+                <ImageCarousel
+                  images={workplaceImages}
+                  ariaLabel="SoSapient workplace"
+                  fillHeight
+                  fit="contain"
+                />
+              </motion.div>
+
+              {/* Right: heading, intro, benefits */}
+              <div className="flex min-w-0 flex-col gap-6 lg:gap-7">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  viewport={{ once: true }}
+                >
+                  <span className="mb-3 block h-1 w-12 rounded-full bg-brand-600" aria-hidden="true" />
+                  <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-3xl xl:text-4xl">
+                    More Than Just a Workplace
+                  </h2>
+                  <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:text-[15px]">
+                    At SoSapient, we believe great work happens when talented people get the freedom to explore, learn, and create. We provide an environment where your ideas matter, your skills grow, and your contributions make a real impact.
+                  </p>
+                </motion.div>
+
+                {/* Open (borderless) 2-column grid, rows share the leftover height */}
+                <div className="grid flex-1 auto-rows-fr grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {workplaceBenefits.map((benefit, index) => {
+                    const BenefitIcon = benefit.icon;
+                    return (
+                      <motion.div
+                        key={benefit.title}
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: index * 0.06 }}
+                        viewport={{ once: true }}
+                        className="flex items-start gap-3.5"
+                      >
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-600/10 dark:bg-brand-900/40 dark:text-brand-300 dark:ring-brand-400/20">
+                          <BenefitIcon className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-[15px] font-semibold leading-snug text-gray-900 dark:text-white">
+                            {benefit.title}
+                          </h3>
+                          <p className="mt-1 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
+                            {benefit.description}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Application Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
           <motion.div
