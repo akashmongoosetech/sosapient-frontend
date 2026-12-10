@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { trackFormSubmit } from '../utils/analytics';
 import PremiumHero from '../components/heroes/PremiumHero';
 import ImageCarousel from '../components/ImageCarousel';
+import HiringJourney from '../components/HiringJourney';
 import RecaptchaCheckbox, { type RecaptchaHandle } from '../components/RecaptchaCheckbox';
 import SEOSchema from '../components/seo/SEOSchema';
 import ResumeSubmissionModal from '../components/ResumeSubmissionModal';
@@ -638,6 +639,9 @@ const Careers: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* How Your Journey Begins */}
+        <HiringJourney />
 
         {/* Application Modal */}
       {isModalOpen && (

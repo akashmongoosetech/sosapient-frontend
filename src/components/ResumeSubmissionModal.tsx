@@ -1,7 +1,8 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Mail, X } from 'lucide-react';
+import type { Variants } from 'framer-motion';
+import { ArrowUpRight, Clock, Mail, X } from 'lucide-react';
 
 const HR_EMAIL = 'hrd@sosapient.in';
 const WHATSAPP_DISPLAY = '+91 9171102601';
@@ -30,6 +31,7 @@ interface ResumeSubmissionModalProps {
 
 const ResumeSubmissionModal: React.FC<ResumeSubmissionModalProps> = ({ open, onClose }) => {
   const prefersReducedMotion = useReducedMotion();
+  const reduce = !!prefersReducedMotion;
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -103,6 +105,70 @@ const ResumeSubmissionModal: React.FC<ResumeSubmissionModalProps> = ({ open, onC
     }
   };
 
+  /* ---------------------------------- motion --------------------------------- */
+
+  const overlayVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.25, ease: 'easeOut' } },
+    exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
+  };
+
+  const panelVariants: Variants = reduce
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 0.18 } },
+        exit: { opacity: 0, transition: { duration: 0.12 } },
+      }
+    : {
+        hidden: { opacity: 0, y: 42, scale: 0.94, filter: 'blur(6px)' },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: 'blur(0px)',
+          transition: {
+            type: 'spring',
+            stiffness: 260,
+            damping: 26,
+            mass: 0.9,
+            staggerChildren: 0.07,
+            delayChildren: 0.12,
+            filter: { duration: 0.3, ease: 'easeOut' },
+          },
+        },
+        exit: {
+          opacity: 0,
+          y: 18,
+          scale: 0.97,
+          filter: 'blur(4px)',
+          transition: { duration: 0.18, ease: 'easeIn' },
+        },
+      };
+
+  const itemVariants: Variants = reduce
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 0.18 } },
+        exit: { opacity: 0, transition: { duration: 0.1 } },
+      }
+    : {
+        hidden: { opacity: 0, y: 18 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { type: 'spring', stiffness: 300, damping: 24 },
+        },
+        exit: { opacity: 0, transition: { duration: 0.1 } },
+      };
+
+  const gridVariants: Variants = {
+    hidden: {},
+    visible: {
+      transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.06 },
+    },
+    exit: {},
+  };
+
   if (typeof document === 'undefined') return null;
 
   return createPortal(
@@ -110,11 +176,11 @@ const ResumeSubmissionModal: React.FC<ResumeSubmissionModalProps> = ({ open, onC
       {open && (
         <motion.div
           key="resume-modal-overlay"
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-gray-900/60 p-4 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          variants={overlayVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-md sm:p-6"
           // mousedown (not click) so a text-selection drag that ends on the
           // backdrop doesn't dismiss the dialog.
           onMouseDown={(e) => {
@@ -129,82 +195,163 @@ const ResumeSubmissionModal: React.FC<ResumeSubmissionModalProps> = ({ open, onC
             aria-describedby={descId}
             tabIndex={-1}
             onKeyDown={handlePanelKeyDown}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="relative my-auto w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 outline-none dark:bg-gray-800 dark:ring-white/10"
+            variants={panelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative my-auto w-full max-w-2xl overflow-hidden rounded-[28px] border border-white/70 bg-white/95 shadow-[0_40px_100px_-30px_rgba(2,6,23,0.65)] outline-none backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/95"
           >
-            {/* Brand accent bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-primary-500 to-secondary-500" aria-hidden="true" />
+            {/* Animated brand accent bar */}
+            <motion.div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-500 via-secondary-500 to-primary-500 bg-[length:200%_100%]"
+              animate={reduce ? undefined : { backgroundPositionX: ['0%', '100%', '0%'] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+            />
 
-            <button
+            {/* Ambient glow blobs */}
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-primary-500/20 blur-3xl dark:bg-primary-500/25"
+              animate={reduce ? undefined : { y: [0, -14, 0], x: [0, 10, 0], scale: [1, 1.08, 1] }}
+              transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-secondary-500/20 blur-3xl dark:bg-secondary-500/25"
+              animate={reduce ? undefined : { y: [0, 16, 0], x: [0, -12, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* Close */}
+            <motion.button
               type="button"
               onClick={onClose}
               aria-label="Close resume submission dialog"
-              className="absolute right-3 top-4 rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200 sm:right-4"
+              whileHover={reduce ? undefined : { rotate: 90, scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+              className="absolute right-3.5 top-5 z-20 rounded-full bg-white/70 p-2 text-slate-500 ring-1 ring-slate-900/5 backdrop-blur transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-white/5 dark:text-slate-400 dark:ring-white/10 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-offset-slate-900 sm:right-5"
             >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+              <X className="h-4.5 w-4.5" strokeWidth={2.25} aria-hidden="true" />
+            </motion.button>
 
-            <div className="p-6 sm:p-8">
-              <div className="mx-auto max-w-md pr-8 text-center sm:pr-0">
+            <div className="relative px-6 pb-7 pt-9 sm:px-9 sm:pb-9 sm:pt-11">
+              {/* Header */}
+              <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-50/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary-700 dark:border-primary-400/25 dark:bg-primary-500/10 dark:text-primary-300">
+                  <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-500 opacity-75" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-500" />
+                  </span>
+                  We&apos;re hiring
+                </span>
+
                 <h2
                   id={titleId}
-                  className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl"
+                  className="mt-4 text-balance text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-[2rem] sm:leading-tight"
                 >
-                  Ready to Join Our Team?
+                  Ready to join our{' '}
+                  <span className="bg-gradient-to-r from-primary-600 via-primary-500 to-secondary-500 bg-clip-text text-transparent">
+                    team
+                  </span>
+                  ?
                 </h2>
+
                 <p
                   id={descId}
-                  className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:text-base"
+                  className="mt-3 max-w-md text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[0.95rem]"
                 >
-                  We'd love to hear from you! Share your resume with our HR team through either of
-                  the following options.
+                  We&apos;d love to hear from you. Share your resume with our HR team through
+                  whichever option feels easiest.
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                {/* Option 1 – Email */}
-                <div className="group flex flex-col items-center rounded-2xl border border-gray-200 bg-gray-50/60 p-5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-600/40 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900/40 sm:p-6">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-600/10 dark:bg-brand-900/40 dark:text-brand-300 dark:ring-brand-400/20">
-                    <Mail className="h-7 w-7" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-gray-900 dark:text-white">
+              {/* Options */}
+              <motion.div
+                variants={gridVariants}
+                className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
+              >
+                {/* Option 1 — Email */}
+                <motion.a
+                  variants={itemVariants}
+                  href={`mailto:${HR_EMAIL}`}
+                  whileHover={reduce ? undefined : { y: -6 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                  className="group relative flex flex-col items-center overflow-hidden rounded-3xl border border-slate-200/90 bg-white/70 p-6 text-center shadow-sm transition-colors hover:border-primary-500/40 hover:shadow-xl hover:shadow-primary-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-primary-400/40 dark:focus-visible:ring-offset-slate-900"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary-500/10 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+
+                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-lg shadow-primary-500/30 transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110">
+                    <Mail className="h-7 w-7" strokeWidth={2} aria-hidden="true" />
+                  </span>
+
+                  <h3 className="relative mt-4 text-base font-semibold text-slate-900 dark:text-white">
                     Send via Email
                   </h3>
-                  <p className="mt-1 break-all text-sm text-gray-600 dark:text-gray-300">{HR_EMAIL}</p>
-                  <a
-                    href={`mailto:${HR_EMAIL}`}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-700 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800"
-                  >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    <span>Send Email</span>
-                  </a>
-                </div>
+                  <p className="relative mt-1 break-all text-sm font-medium text-slate-600 dark:text-slate-300">
+                    {HR_EMAIL}
+                  </p>
 
-                {/* Option 2 – WhatsApp */}
-                <div className="group flex flex-col items-center rounded-2xl border border-gray-200 bg-gray-50/60 p-5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-[#25D366]/50 hover:shadow-lg dark:border-gray-700 dark:bg-gray-900/40 sm:p-6">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25D366]/10 text-[#1EBE5A] ring-1 ring-[#25D366]/20 dark:bg-[#25D366]/15 dark:text-[#25D366]">
+                  <span className="relative mt-5 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors duration-300 group-hover:bg-primary-600 group-hover:text-white dark:bg-white/10 dark:text-slate-200 dark:group-hover:bg-primary-600 dark:group-hover:text-white">
+                    Send Email
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </motion.a>
+
+                {/* Option 2 — WhatsApp */}
+                <motion.a
+                  variants={itemVariants}
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={reduce ? undefined : { y: -6 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                  className="group relative flex flex-col items-center overflow-hidden rounded-3xl border border-slate-200/90 bg-white/70 p-6 text-center shadow-sm transition-colors hover:border-[#25D366]/50 hover:shadow-xl hover:shadow-[#25D366]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 dark:border-white/10 dark:bg-white/[0.04] dark:focus-visible:ring-offset-slate-900"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#25D366]/12 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+
+                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-lg shadow-[#25D366]/30 transition-transform duration-300 ease-out group-hover:rotate-6 group-hover:scale-110">
                     <WhatsAppIcon className="h-7 w-7" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-gray-900 dark:text-white">
+                  </span>
+
+                  <h3 className="relative mt-4 text-base font-semibold text-slate-900 dark:text-white">
                     Send via WhatsApp
                   </h3>
-                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{WHATSAPP_DISPLAY}</p>
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#1EBE5A] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800"
-                  >
-                    <WhatsAppIcon className="h-4 w-4" />
-                    <span>Send on WhatsApp</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <p className="relative mt-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    {WHATSAPP_DISPLAY}
+                  </p>
+
+                  <span className="relative mt-5 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors duration-300 group-hover:bg-[#25D366] group-hover:text-white dark:bg-white/10 dark:text-slate-200 dark:group-hover:bg-[#25D366] dark:group-hover:text-white">
+                    Send on WhatsApp
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                     <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </div>
-              </div>
+                  </span>
+                </motion.a>
+              </motion.div>
+
+              {/* Footer note */}
+              <motion.p
+                variants={itemVariants}
+                className="mt-7 flex items-center justify-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400"
+              >
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                We usually respond within 24–48 hours.
+              </motion.p>
             </div>
           </motion.div>
         </motion.div>
